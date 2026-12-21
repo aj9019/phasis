@@ -930,6 +930,7 @@ class _HormoneGraphCard extends StatefulWidget {
 
 class _HormoneGraphCardState extends State<_HormoneGraphCard> {
   String _selected = 'estrogen';
+  double? _scrubFrac;
 
   static const _info = <String, (String label, Color color, String desc)>{
     'estrogen': (
@@ -949,25 +950,107 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard> {
     ),
   };
 
+  double _levelFor(String key, double t) {
+    if (key == 'estrogen') {
+      final p1 = math.exp(-math.pow((t - 0.44) / 0.14, 2));
+      final p2 = 0.55 * math.exp(-math.pow((t - 0.74) / 0.16, 2));
+      return (0.12 + 0.76 * p1 + 0.45 * p2).clamp(0.08, 0.96);
+    }
+    if (key == 'progesterone') {
+      final p = math.exp(-math.pow((t - 0.74) / 0.16, 2));
+      return (0.08 + 0.80 * p).clamp(0.06, 0.94);
+    }
+    final p = math.exp(-math.pow((t - 0.48) / 0.055, 2));
+    return (0.10 + 0.82 * p).clamp(0.08, 0.96);
+  }
+
+  String _phaseTag(double level) {
+    if (level >= 0.72) return 'Peak';
+    if (level >= 0.42) return 'Rising';
+    return 'Low';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final dayFrac =
+    final todayFrac =
         ((widget.cycleDay - 1) / widget.totalDays).clamp(0.0, 1.0);
+    final dayFrac = _scrubFrac ?? todayFrac;
+    final inspectedDay = (dayFrac * widget.totalDays).round().clamp(1, widget.totalDays);
     final active = _info[_selected]!;
+    final activeLevel = _levelFor(_selected, dayFrac);
 
     return SingleChildScrollView(
       physics: const NeverScrollableScrollPhysics(),
       child: Column(
         children: [
-          SizedBox(
-            height: 158,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: _HormoneCurvesPainter(
-                dayFraction: dayFrac,
-                selectedHormone: _selected,
+          // Live readout header bar
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(99),
+                  color: active.$2.withValues(alpha: 0.16),
+                ),
+                child: Text(
+                  'Day $inspectedDay · ${active.$1} ${_phaseTag(activeLevel)} (${(activeLevel * 100).round()}%)',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: PhasisColors.lightInk,
+                  ),
+                ),
               ),
-            ),
+              if (_scrubFrac != null)
+                GestureDetector(
+                  onTap: () => setState(() => _scrubFrac = null),
+                  child: const Text(
+                    'Reset to Today',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: PhasisColors.berry,
+                    ),
+                  ),
+                )
+              else
+                const Text(
+                  'Drag to inspect',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: PhasisColors.lightMuted,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final w = constraints.maxWidth;
+              void updateScrub(Offset localPos) {
+                setState(() {
+                  _scrubFrac = (localPos.dx / w).clamp(0.0, 1.0);
+                });
+              }
+
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (d) => updateScrub(d.localPosition),
+                onHorizontalDragUpdate: (d) => updateScrub(d.localPosition),
+                child: SizedBox(
+                  height: 142,
+                  width: double.infinity,
+                  child: CustomPaint(
+                    painter: _HormoneCurvesPainter(
+                      dayFraction: dayFrac,
+                      selectedHormone: _selected,
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 10),
           Wrap(

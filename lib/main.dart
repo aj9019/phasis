@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import 'core/theme/phasis_theme.dart';
+import 'data/services/phasis_store.dart';
+import 'features/onboarding/onboarding_flow.dart';
+import 'features/privacy/app_lock_screen.dart';
+import 'features/shell/app_shell.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final store = PhasisStore();
+  await store.init();
+  runApp(PhasisApp(store: store));
+}
+
+class PhasisApp extends StatelessWidget {
+  final PhasisStore store;
+  const PhasisApp({super.key, required this.store});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'Phasis',
+          debugShowCheckedModeBanner: false,
+          theme: PhasisTheme.light(),
+          themeMode: ThemeMode.light,
+          home: !store.hasValidConsent
+              ? OnboardingFlow(store: store)
+              : store.isLocked
+                  ? AppLockScreen(store: store)
+                  : AppShell(store: store),
+        );
+      },
+    );
+  }
+}

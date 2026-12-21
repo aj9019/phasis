@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'core/theme/phasis_theme.dart';
 import 'data/services/phasis_store.dart';
@@ -26,6 +27,7 @@ class PhasisApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           theme: PhasisTheme.light(),
           themeMode: ThemeMode.light,
+          scrollBehavior: const _SmoothScrollBehavior(),
           home: !store.hasValidConsent
               ? OnboardingFlow(store: store)
               : store.isLocked
@@ -35,4 +37,24 @@ class PhasisApp extends StatelessWidget {
       },
     );
   }
+}
+
+/// Silky-smooth iOS-style elastic scrolling across touch, trackpad, and mouse.
+class _SmoothScrollBehavior extends MaterialScrollBehavior {
+  const _SmoothScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const BouncingScrollPhysics(
+      parent: AlwaysScrollableScrollPhysics(),
+    );
+  }
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+      };
 }

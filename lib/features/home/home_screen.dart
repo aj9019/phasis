@@ -118,8 +118,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final int totalDays = pred.medianLength ?? 28;
     final int cycleDay = pred.cycleDay ?? 0;
     final double progress = pred.hasPeriod && cycleDay > 0
-        ? (cycleDay / totalDays).clamp(0.0, 1.0)
+        ? ((cycleDay - 1) / totalDays).clamp(0.0, 1.0)
         : 0.0;
+    final int periodDays = (pred.lastPeriod != null && pred.lastPeriod!.end != null)
+        ? (pred.lastPeriod!.end!.difference(pred.lastPeriod!.start).inDays + 1)
+            .clamp(1, 10)
+        : 5;
+    final double periodFraction = (periodDays / totalDays).clamp(0.04, 0.45);
+    final double estFraction = (5 / totalDays).clamp(0.06, 0.25);
 
     String chip = 'READY';
     String bigText = '—';
@@ -150,9 +156,27 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Monthly Cycle',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Monthly Cycle',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(width: 6),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    tooltip: 'How to read this circle',
+                    icon: Icon(
+                      Icons.info_outline_rounded,
+                      size: 18,
+                      color: PhasisColors.berry.withValues(alpha: 0.78),
+                    ),
+                    onPressed: () => _showCircleGuideDialog(context),
+                  ),
+                ],
               ),
               Container(
                 padding:
@@ -195,6 +219,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: CustomPaint(
                           painter: _MonthlyCycleCirclePainter(
                             progress: progress * t,
+                            periodFraction: periodFraction,
+                            estFraction: estFraction,
                             hasEstimate: pred.hasEstimate,
                             flow: flow,
                           ),
@@ -278,6 +304,76 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  void _showCircleGuideDialog(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 22),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: GlassCard(
+            padding: const EdgeInsets.all(22),
+            borderRadius: 28,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'How to read your cycle circle',
+                  style: TextStyle(
+                    fontFamily: PhasisTheme.displayFont,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Divider(
+                  height: 1,
+                  color: PhasisColors.berry.withValues(alpha: 0.12),
+                ),
+                const SizedBox(height: 12),
+                const _GuideRow(
+                  color: PhasisColors.berry,
+                  title: 'Berry arc',
+                  body: 'Your recorded period days (measured from start to end date).',
+                ),
+                const _GuideRow(
+                  color: PhasisColors.blushDeep,
+                  title: 'Gradient & glowing dot',
+                  body: 'Your exact current day progressing clockwise around the cycle.',
+                ),
+                const _GuideRow(
+                  color: PhasisColors.lavender,
+                  title: 'Lavender arc',
+                  body: 'Estimated upcoming cycle window based on your cycle length.',
+                ),
+                const _GuideRow(
+                  color: PhasisColors.orange,
+                  title: 'Ring thickness & glow',
+                  body: 'Adapts dynamically to your logged flow (Light, Medium, or Heavy).',
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 44,
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: PhasisColors.berry,
+                      foregroundColor: Colors.white,
+                      shape: const StadiumBorder(),
+                    ),
+                    child: const Text('Got it'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -737,14 +833,70 @@ class _LegendDot extends StatelessWidget {
   }
 }
 
+class _GuideRow extends StatelessWidget {
+  final Color color;
+  final String title;
+  final String body;
+  const _GuideRow({
+    required this.color,
+    required this.title,
+    required this.body,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 11,
+            height: 11,
+            margin: const EdgeInsets.only(top: 4),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  body,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: PhasisColors.lightMuted,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Smooth glowing circular monthly period cycle painter that adapts to flow.
 class _MonthlyCycleCirclePainter extends CustomPainter {
   final double progress;
+  final double periodFraction;
+  final double estFraction;
   final bool hasEstimate;
   final String? flow;
 
   _MonthlyCycleCirclePainter({
     required this.progress,
+    required this.periodFraction,
+    required this.estFraction,
     required this.hasEstimate,
     this.flow,
   });
@@ -813,15 +965,21 @@ class _MonthlyCycleCirclePainter extends CustomPainter {
       ..color = Colors.white.withValues(alpha: 0.65);
     canvas.drawCircle(center, radius, trackPaint);
 
-    // Recorded period arc (first ~17% of circle)
+    // Recorded period arc (accurately proportional to logged period days)
     final periodPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round
       ..color = PhasisColors.berry.withValues(alpha: flow == 'heavy' ? 0.92 : 0.78);
-    canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * 0.17, false, periodPaint);
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      2 * math.pi * periodFraction,
+      false,
+      periodPaint,
+    );
 
-    // Estimated next window arc
+    // Estimated next window arc positioned accurately right before cycle wraps
     if (hasEstimate) {
       final estPaint = Paint()
         ..style = PaintingStyle.stroke
@@ -830,8 +988,8 @@ class _MonthlyCycleCirclePainter extends CustomPainter {
         ..color = PhasisColors.lavender.withValues(alpha: 0.85);
       canvas.drawArc(
         rect,
-        -math.pi / 2 + 2 * math.pi * 0.83,
-        2 * math.pi * 0.14,
+        -math.pi / 2 + 2 * math.pi * (1.0 - estFraction),
+        2 * math.pi * estFraction,
         false,
         estPaint,
       );

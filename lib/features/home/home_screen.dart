@@ -23,6 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   int _tipIndex = 0;
+  bool _showHormoneGraph = false;
   Timer? _tipTimer;
 
   @override
@@ -174,33 +175,51 @@ class _HomeScreenState extends State<HomeScreen> {
                       size: 18,
                       color: PhasisColors.berry.withValues(alpha: 0.78),
                     ),
-                    onPressed: () => _showCircleGuideDialog(context),
+                    onPressed: () => _showCircleGuideDialog(
+                      context,
+                      progress: progress,
+                      periodFraction: periodFraction,
+                      estFraction: estFraction,
+                      hasEstimate: pred.hasEstimate,
+                      flow: flow,
+                    ),
                   ),
                 ],
               ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(99),
-                  color: PhasisColors.berry.withValues(alpha: 0.12),
-                ),
-                child: Text(
-                  chip,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: PhasisColors.berry,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: false, label: Text('Circle')),
+                      ButtonSegment(value: true, label: Text('Hormones')),
+                    ],
+                    selected: {_showHormoneGraph},
+                    showSelectedIcon: false,
+                    style: SegmentedButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onSelectionChanged: (s) =>
+                        setState(() => _showHormoneGraph = s.first),
                   ),
-                ),
+                ],
               ),
             ],
           ),
           const SizedBox(height: 22),
-          // Big smooth circular monthly cycle ring (responsive across all screen widths)
-          LayoutBuilder(
-            builder: (context, constraints) {
+          // Smooth switcher between Monthly Cycle Circle and Hormone Graph
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 320),
+            switchInCurve: Curves.easeOutCubic,
+            child: _showHormoneGraph
+                ? _HormoneGraphCard(
+                    key: const ValueKey('hormones'),
+                    totalDays: totalDays,
+                    cycleDay: cycleDay > 0 ? cycleDay : 1,
+                  )
+                : LayoutBuilder(
+                    key: const ValueKey('circle'),
+                    builder: (context, constraints) {
               final ringSize =
                   math.min(268.0, math.max(196.0, constraints.maxWidth - 16));
               final innerSize = ringSize * 0.686;
@@ -308,7 +327,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _showCircleGuideDialog(BuildContext context) {
+  void _showCircleGuideDialog(
+    BuildContext context, {
+    required double progress,
+    required double periodFraction,
+    required double estFraction,
+    required bool hasEstimate,
+    required String? flow,
+  }) {
     showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
@@ -331,7 +357,24 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
+                // Live mini circle preview inside info popup
+                Center(
+                  child: SizedBox(
+                    width: 112,
+                    height: 112,
+                    child: CustomPaint(
+                      painter: _MonthlyCycleCirclePainter(
+                        progress: progress == 0 ? 0.35 : progress,
+                        periodFraction: periodFraction,
+                        estFraction: estFraction,
+                        hasEstimate: true,
+                        flow: flow,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
                 Divider(
                   height: 1,
                   color: PhasisColors.berry.withValues(alpha: 0.12),
@@ -831,6 +874,164 @@ class _LegendDot extends StatelessWidget {
       ],
     );
   }
+}
+
+class _HormoneGraphCard extends StatelessWidget {
+  final int totalDays;
+  final int cycleDay;
+  const _HormoneGraphCard({
+    super.key,
+    required this.totalDays,
+    required this.cycleDay,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final dayFrac = ((cycleDay - 1) / totalDays).clamp(0.0, 1.0);
+    return Column(
+      children: [
+        SizedBox(
+          height: 214,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _HormoneCurvesPainter(
+              dayFraction: dayFrac,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        const Wrap(
+          spacing: 14,
+          runSpacing: 6,
+          alignment: WrapAlignment.center,
+          children: [
+            _LegendDot(PhasisColors.blushDeep, 'Estrogen'),
+            _LegendDot(Color(0xFF9C7CE3), 'Progesterone'),
+            _LegendDot(PhasisColors.orange, 'LH Surge'),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Typical cycle hormone trends · Today: Day $cycleDay of $totalDays',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 11.5,
+            color: PhasisColors.lightMuted,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HormoneCurvesPainter extends CustomPainter {
+  final double dayFraction;
+  _HormoneCurvesPainter({required this.dayFraction});
+
+  double _estrogen(double t) {
+    // Low during menses, peaks before mid-cycle (~0.45), smaller secondary rise (~0.75)
+    final p1 = math.exp(-math.pow((t - 0.44) / 0.14, 2));
+    final p2 = 0.55 * math.exp(-math.pow((t - 0.74) / 0.16, 2));
+    return (0.12 + 0.76 * p1 + 0.45 * p2).clamp(0.08, 0.96);
+  }
+
+  double _progesterone(double t) {
+    // Low in first half, rises and peaks in luteal phase (~0.74)
+    final p = math.exp(-math.pow((t - 0.74) / 0.16, 2));
+    return (0.08 + 0.80 * p).clamp(0.06, 0.94);
+  }
+
+  double _lh(double t) {
+    // Sharp brief mid-cycle surge around ~0.48
+    final p = math.exp(-math.pow((t - 0.48) / 0.055, 2));
+    return (0.10 + 0.82 * p).clamp(0.08, 0.96);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height - 20;
+
+    // Subtle horizontal gridlines
+    final gridPaint = Paint()
+      ..color = PhasisColors.berry.withValues(alpha: 0.09)
+      ..strokeWidth = 1;
+    for (var i = 1; i <= 3; i++) {
+      final y = h * (i / 4);
+      canvas.drawLine(Offset(0, y), Offset(w, y), gridPaint);
+    }
+
+    void drawCurve(double Function(double) fn, Color color) {
+      final path = Path();
+      final fill = Path();
+      const steps = 80;
+      for (var i = 0; i <= steps; i++) {
+        final t = i / steps;
+        final x = t * w;
+        final y = h * (1 - fn(t));
+        if (i == 0) {
+          path.moveTo(x, y);
+          fill.moveTo(x, h);
+          fill.lineTo(x, y);
+        } else {
+          path.lineTo(x, y);
+          fill.lineTo(x, y);
+        }
+      }
+      fill.lineTo(w, h);
+      fill.close();
+
+      canvas.drawPath(
+        fill,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              color.withValues(alpha: 0.22),
+              color.withValues(alpha: 0.0),
+            ],
+          ).createShader(Rect.fromLTWH(0, 0, w, h)),
+      );
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+
+    drawCurve(_estrogen, PhasisColors.blushDeep);
+    drawCurve(_progesterone, const Color(0xFF9C7CE3));
+    drawCurve(_lh, PhasisColors.orange);
+
+    // Current day vertical marker line
+    final todayX = dayFraction * w;
+    canvas.drawLine(
+      Offset(todayX, 0),
+      Offset(todayX, h),
+      Paint()
+        ..color = PhasisColors.berry.withValues(alpha: 0.7)
+        ..strokeWidth = 2,
+    );
+
+    // Highlight dots for today on each hormone curve
+    for (final entry in [
+      (_estrogen(dayFraction), PhasisColors.blushDeep),
+      (_progesterone(dayFraction), const Color(0xFF9C7CE3)),
+      (_lh(dayFraction), PhasisColors.orange),
+    ]) {
+      final y = h * (1 - entry.$1);
+      canvas.drawCircle(Offset(todayX, y), 5.5, Paint()..color = Colors.white);
+      canvas.drawCircle(Offset(todayX, y), 3.6, Paint()..color = entry.$2);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _HormoneCurvesPainter old) =>
+      old.dayFraction != dayFraction;
 }
 
 class _GuideRow extends StatelessWidget {

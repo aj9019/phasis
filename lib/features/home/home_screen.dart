@@ -24,11 +24,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int _tipIndex = 0;
   bool _showHormoneGraph = false;
+  late final PageController _heroPageCtrl;
   Timer? _tipTimer;
 
   @override
   void initState() {
     super.initState();
+    _heroPageCtrl = PageController();
     _tipTimer = Timer.periodic(const Duration(minutes: 10), (_) {
       if (mounted) {
         setState(() => _tipIndex = (_tipIndex + 1) % _hydrationTips.length);
@@ -38,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _heroPageCtrl.dispose();
     _tipTimer?.cancel();
     super.dispose();
   }
@@ -199,26 +202,33 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: SegmentedButton.styleFrom(
                       visualDensity: VisualDensity.compact,
                     ),
-                    onSelectionChanged: (s) =>
-                        setState(() => _showHormoneGraph = s.first),
+                    onSelectionChanged: (s) {
+                      final toGraph = s.first;
+                      setState(() => _showHormoneGraph = toGraph);
+                      _heroPageCtrl.animateToPage(
+                        toGraph ? 1 : 0,
+                        duration: const Duration(milliseconds: 360),
+                        curve: Curves.easeOutCubic,
+                      );
+                    },
                   ),
                 ],
               ),
             ],
           ),
           const SizedBox(height: 22),
-          // Smooth switcher between Monthly Cycle Circle and Hormone Graph
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 320),
-            switchInCurve: Curves.easeOutCubic,
-            child: _showHormoneGraph
-                ? _HormoneGraphCard(
-                    key: const ValueKey('hormones'),
-                    totalDays: totalDays,
-                    cycleDay: cycleDay > 0 ? cycleDay : 1,
-                  )
-                : LayoutBuilder(
-                    key: const ValueKey('circle'),
+          // Swipeable PageView between Monthly Cycle Circle and Hormone Graph
+          SizedBox(
+            height: 280,
+            child: PageView(
+              controller: _heroPageCtrl,
+              physics: const BouncingScrollPhysics(),
+              onPageChanged: (index) {
+                setState(() => _showHormoneGraph = index == 1);
+              },
+              children: [
+                Center(
+                  child: LayoutBuilder(
                     builder: (context, constraints) {
               final ringSize =
                   math.min(268.0, math.max(196.0, constraints.maxWidth - 16));
@@ -303,7 +313,37 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             },
           ),
-          const SizedBox(height: 18),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: _HormoneGraphCard(
+                    totalDays: totalDays,
+                    cycleDay: cycleDay > 0 ? cycleDay : 1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(2, (i) {
+              final active = (_showHormoneGraph ? 1 : 0) == i;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                width: active ? 20 : 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(99),
+                  color: active
+                      ? PhasisColors.berry
+                      : PhasisColors.berry.withValues(alpha: 0.22),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 14),
           Text(
             caption,
             textAlign: TextAlign.center,

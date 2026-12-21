@@ -112,10 +112,59 @@ class _CalendarScreenState extends State<CalendarScreen> {
               spacing: 14,
               children: [
                 _LegendDot(PhasisColors.berry, 'Recorded Period'),
-                _LegendDot(PhasisColors.lavender, 'Estimated Dates'),
+                _LegendDot(PhasisColors.lavender, 'Upcoming Cycle'),
                 _LegendDot(PhasisColors.peach, 'Daily Log'),
               ],
             ),
+            if (pred.hasEstimate && pred.estimatedStart != null) ...[
+              const SizedBox(height: 12),
+              InkWell(
+                onTap: () => setState(() {
+                  _visibleMonth = DateTime(
+                    pred.estimatedStart!.year,
+                    pred.estimatedStart!.month,
+                  );
+                  store.setSelectedDate(pred.estimatedStart!);
+                }),
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: PhasisColors.lavender.withValues(alpha: 0.35),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.event_repeat_rounded,
+                        size: 16,
+                        color: PhasisColors.berry,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Upcoming cycle: ${formatReadable(pred.estimatedStart!)}',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: PhasisColors.lightInk,
+                          ),
+                        ),
+                      ),
+                      const Text(
+                        'View',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: PhasisColors.berry,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 14),
             const Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,

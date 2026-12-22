@@ -256,7 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 16),
           // Swipeable PageView between Monthly Cycle Circle and Hormone Graph
           SizedBox(
-            height: 280,
+            height: 312,
             child: PageView(
               controller: _heroPageCtrl,
               physics: const BouncingScrollPhysics(),
@@ -1204,25 +1204,58 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
               );
             }).toList(),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 240),
             child: Container(
               key: ValueKey(_selected),
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: Colors.white.withValues(alpha: 0.58),
-              ),
-              child: Text(
-                active.$3,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  height: 1.38,
-                  color: PhasisColors.lightInk,
+                borderRadius: BorderRadius.circular(16),
+                color: Colors.white.withValues(alpha: 0.64),
+                border: Border.all(
+                  color: active.$2.withValues(alpha: 0.25),
+                  width: 1,
                 ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 4,
+                    height: 38,
+                    margin: const EdgeInsets.only(top: 2, right: 10),
+                    decoration: BoxDecoration(
+                      color: active.$2,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${active.$1} · ${_phaseTag(activeLevel)} (${(activeLevel * 100).round()}%)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: active.$2,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          active.$3,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            height: 1.4,
+                            color: PhasisColors.lightInk,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

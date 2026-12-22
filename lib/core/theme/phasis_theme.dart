@@ -131,6 +131,27 @@ class PhasisTheme {
           ),
         ),
       ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return Colors.white;
+          }
+          return Colors.white.withValues(alpha: 0.95);
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return PhasisColors.berry;
+          }
+          return PhasisColors.blush.withValues(alpha: 0.34);
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return Colors.white.withValues(alpha: 0.45);
+          }
+          return PhasisColors.berry.withValues(alpha: 0.16);
+        }),
+        trackOutlineWidth: const WidgetStatePropertyAll(1.0),
+      ),
       chipTheme: base.chipTheme.copyWith(
         shape: const StadiumBorder(),
         showCheckmark: false,

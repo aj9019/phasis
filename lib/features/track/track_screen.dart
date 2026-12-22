@@ -553,25 +553,27 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
   bool _isBackView = false;
   late final AnimationController _pulseCtrl;
 
-  static const _frontZones = <({String id, String label, double x, double y})>[
-    (id: 'pain_head', label: 'Head', x: 0.50, y: 0.11),
-    (id: 'pain_chest', label: 'Chest', x: 0.50, y: 0.29),
-    (id: 'pain_upper_belly', label: 'Upper Belly', x: 0.50, y: 0.40),
-    (id: 'pain_lower_belly', label: 'Lower Belly', x: 0.50, y: 0.49),
-    (id: 'pain_pelvis', label: 'Pelvis', x: 0.50, y: 0.57),
-    (id: 'pain_left_thigh', label: 'Left Thigh', x: 0.40, y: 0.70),
-    (id: 'pain_right_thigh', label: 'Right Thigh', x: 0.60, y: 0.70),
-    (id: 'pain_legs', label: 'Legs', x: 0.50, y: 0.87),
+  static const _frontZones =
+      <({String id, String label, IconData icon, double x, double y})>[
+    (id: 'pain_head', label: 'Head', icon: Icons.psychology_outlined, x: 0.50, y: 0.11),
+    (id: 'pain_chest', label: 'Chest', icon: Icons.favorite_border_rounded, x: 0.50, y: 0.29),
+    (id: 'pain_upper_belly', label: 'Upper Belly', icon: Icons.spa_outlined, x: 0.50, y: 0.40),
+    (id: 'pain_lower_belly', label: 'Lower Belly', icon: Icons.healing_outlined, x: 0.50, y: 0.49),
+    (id: 'pain_pelvis', label: 'Pelvis', icon: Icons.adjust_rounded, x: 0.50, y: 0.57),
+    (id: 'pain_left_thigh', label: 'Left Thigh', icon: Icons.directions_walk_rounded, x: 0.41, y: 0.70),
+    (id: 'pain_right_thigh', label: 'Right Thigh', icon: Icons.directions_walk_rounded, x: 0.59, y: 0.70),
+    (id: 'pain_legs', label: 'Legs', icon: Icons.airline_seat_legroom_normal_rounded, x: 0.50, y: 0.87),
   ];
 
-  static const _backZones = <({String id, String label, double x, double y})>[
-    (id: 'pain_neck', label: 'Neck', x: 0.50, y: 0.19),
-    (id: 'pain_upper_back', label: 'Upper Back', x: 0.50, y: 0.31),
-    (id: 'pain_lower_back', label: 'Lower Back', x: 0.50, y: 0.47),
-    (id: 'pain_hips', label: 'Hips', x: 0.50, y: 0.58),
-    (id: 'pain_left_hip', label: 'Left Glute', x: 0.39, y: 0.61),
-    (id: 'pain_right_hip', label: 'Right Glute', x: 0.61, y: 0.61),
-    (id: 'pain_calves', label: 'Calves', x: 0.50, y: 0.83),
+  static const _backZones =
+      <({String id, String label, IconData icon, double x, double y})>[
+    (id: 'pain_neck', label: 'Neck', icon: Icons.face_retouching_natural_outlined, x: 0.50, y: 0.19),
+    (id: 'pain_upper_back', label: 'Upper Back', icon: Icons.accessibility_new_rounded, x: 0.50, y: 0.31),
+    (id: 'pain_lower_back', label: 'Lower Back', icon: Icons.airline_seat_recline_normal_rounded, x: 0.50, y: 0.47),
+    (id: 'pain_hips', label: 'Hips', icon: Icons.panorama_horizontal_rounded, x: 0.50, y: 0.58),
+    (id: 'pain_left_hip', label: 'Left Glute', icon: Icons.circle_outlined, x: 0.40, y: 0.61),
+    (id: 'pain_right_hip', label: 'Right Glute', icon: Icons.circle_outlined, x: 0.60, y: 0.61),
+    (id: 'pain_calves', label: 'Calves', icon: Icons.directions_run_rounded, x: 0.50, y: 0.83),
   ];
 
   @override
@@ -790,13 +792,24 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
                         ? PhasisColors.berry
                         : Colors.white.withValues(alpha: 0.72),
                   ),
-                  child: Text(
-                    z.label,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: isOn ? Colors.white : PhasisColors.lightInk,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        z.icon,
+                        size: 13.5,
+                        color: isOn ? Colors.white : PhasisColors.berry,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        z.label,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: isOn ? Colors.white : PhasisColors.lightInk,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -838,73 +851,93 @@ class _BodySilhouettePainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          PhasisColors.blush.withValues(alpha: 0.34),
-          PhasisColors.peach.withValues(alpha: 0.28),
+          PhasisColors.blush.withValues(alpha: 0.42),
+          PhasisColors.peach.withValues(alpha: 0.34),
+          PhasisColors.lavender.withValues(alpha: 0.28),
         ],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
 
     final strokePaint = Paint()
-      ..color = PhasisColors.berry.withValues(alpha: 0.30)
+      ..color = PhasisColors.berry.withValues(alpha: 0.36)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
 
-    // Head
-    final headCenter = Offset(w * 0.50, h * 0.11);
-    canvas.drawCircle(headCenter, w * 0.11, fillPaint);
-    canvas.drawCircle(headCenter, w * 0.11, strokePaint);
-
-    // Neck
-    final neckRect = RRect.fromRectAndRadius(
+    // Soft glow behind figure
+    canvas.drawOval(
       Rect.fromCenter(
-        center: Offset(w * 0.50, h * 0.195),
-        width: w * 0.10,
-        height: h * 0.055,
+        center: Offset(w * 0.50, h * 0.48),
+        width: w * 0.58,
+        height: h * 0.84,
       ),
-      const Radius.circular(6),
+      Paint()
+        ..color = PhasisColors.blush.withValues(alpha: 0.14)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
     );
-    canvas.drawRRect(neckRect, fillPaint);
 
-    // Torso (soft hourglass shape)
-    final torso = Path()
-      ..moveTo(w * 0.30, h * 0.24)
-      ..quadraticBezierTo(w * 0.50, h * 0.20, w * 0.70, h * 0.24)
-      ..quadraticBezierTo(w * 0.73, h * 0.34, w * 0.65, h * 0.42)
-      ..quadraticBezierTo(w * 0.72, h * 0.52, w * 0.68, h * 0.60)
-      ..lineTo(w * 0.32, h * 0.60)
-      ..quadraticBezierTo(w * 0.28, h * 0.52, w * 0.35, h * 0.42)
-      ..quadraticBezierTo(w * 0.27, h * 0.34, w * 0.30, h * 0.24)
+    // Smooth head (subtle oval)
+    final headRect = Rect.fromCenter(
+      center: Offset(w * 0.50, h * 0.105),
+      width: w * 0.19,
+      height: h * 0.135,
+    );
+    canvas.drawOval(headRect, fillPaint);
+    canvas.drawOval(headRect, strokePaint);
+
+    // Continuous graceful upper-to-lower body contour
+    final body = Path()
+      // Start at left neck base
+      ..moveTo(w * 0.455, h * 0.175)
+      ..lineTo(w * 0.45, h * 0.21)
+      // Left shoulder to left arm
+      ..quadraticBezierTo(w * 0.31, h * 0.22, w * 0.26, h * 0.28)
+      ..quadraticBezierTo(w * 0.20, h * 0.39, w * 0.17, h * 0.51)
+      ..quadraticBezierTo(w * 0.16, h * 0.545, w * 0.195, h * 0.545)
+      ..quadraticBezierTo(w * 0.225, h * 0.54, w * 0.245, h * 0.50)
+      ..quadraticBezierTo(w * 0.275, h * 0.39, w * 0.315, h * 0.31)
+      // Left torso & waist curve
+      ..quadraticBezierTo(w * 0.335, h * 0.39, w * 0.355, h * 0.435)
+      ..quadraticBezierTo(w * 0.295, h * 0.525, w * 0.315, h * 0.625)
+      // Left leg outer
+      ..quadraticBezierTo(w * 0.32, h * 0.78, w * 0.355, h * 0.935)
+      ..quadraticBezierTo(w * 0.375, h * 0.965, w * 0.42, h * 0.96)
+      ..quadraticBezierTo(w * 0.45, h * 0.955, w * 0.455, h * 0.92)
+      // Left leg inner up to pelvis
+      ..quadraticBezierTo(w * 0.475, h * 0.76, w * 0.488, h * 0.63)
+      ..quadraticBezierTo(w * 0.50, h * 0.615, w * 0.512, h * 0.63)
+      // Right leg inner down
+      ..quadraticBezierTo(w * 0.525, h * 0.76, w * 0.545, h * 0.92)
+      ..quadraticBezierTo(w * 0.55, h * 0.955, w * 0.58, h * 0.96)
+      ..quadraticBezierTo(w * 0.625, h * 0.965, w * 0.645, h * 0.935)
+      // Right leg outer up to hip
+      ..quadraticBezierTo(w * 0.68, h * 0.78, w * 0.685, h * 0.625)
+      // Right waist & torso
+      ..quadraticBezierTo(w * 0.705, h * 0.525, w * 0.645, h * 0.435)
+      ..quadraticBezierTo(w * 0.665, h * 0.39, w * 0.685, h * 0.31)
+      // Right arm down & back up to shoulder
+      ..quadraticBezierTo(w * 0.725, h * 0.39, w * 0.755, h * 0.50)
+      ..quadraticBezierTo(w * 0.775, h * 0.54, w * 0.805, h * 0.545)
+      ..quadraticBezierTo(w * 0.84, h * 0.545, w * 0.83, h * 0.51)
+      ..quadraticBezierTo(w * 0.80, h * 0.39, w * 0.74, h * 0.28)
+      ..quadraticBezierTo(w * 0.69, h * 0.22, w * 0.55, h * 0.21)
+      ..lineTo(w * 0.545, h * 0.175)
       ..close();
-    canvas.drawPath(torso, fillPaint);
-    canvas.drawPath(torso, strokePaint);
 
-    // Arms
-    final leftArm = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.17, h * 0.25, w * 0.10, h * 0.30),
-      const Radius.circular(14),
-    );
-    final rightArm = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.73, h * 0.25, w * 0.10, h * 0.30),
-      const Radius.circular(14),
-    );
-    canvas.drawRRect(leftArm, fillPaint);
-    canvas.drawRRect(leftArm, strokePaint);
-    canvas.drawRRect(rightArm, fillPaint);
-    canvas.drawRRect(rightArm, strokePaint);
+    canvas.drawPath(body, fillPaint);
+    canvas.drawPath(body, strokePaint);
 
-    // Legs
-    final leftLeg = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.33, h * 0.61, w * 0.145, h * 0.34),
-      const Radius.circular(16),
+    // Subtle delicate inner center/waist guide lines
+    final innerPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(w * 0.37, h * 0.435),
+      Offset(w * 0.63, h * 0.435),
+      innerPaint,
     );
-    final rightLeg = RRect.fromRectAndRadius(
-      Rect.fromLTWH(w * 0.525, h * 0.61, w * 0.145, h * 0.34),
-      const Radius.circular(16),
-    );
-    canvas.drawRRect(leftLeg, fillPaint);
-    canvas.drawRRect(leftLeg, strokePaint);
-    canvas.drawRRect(rightLeg, fillPaint);
-    canvas.drawRRect(rightLeg, strokePaint);
   }
 
   @override

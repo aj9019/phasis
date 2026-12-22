@@ -181,15 +181,80 @@ class SettingsScreen extends StatelessWidget {
                         color: PhasisColors.berry,
                       ),
                       onTap: () async {
-                        if (kIsWeb) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              behavior: SnackBarBehavior.floating,
-                              content: Text(
-                                'Preview: “A gentle reminder from Phasis.” (Real OS alerts fire on Android/iOS.)',
+                        final presets = [
+                          'A gentle check-in from Phasis — how are you feeling?',
+                          'Sip check — take a calm glass of water.',
+                          'Time to pause, breathe, and care for yourself.',
+                          'Your cycle log is ready whenever you are.',
+                        ];
+                        String customMsg = presets.first;
+                        final send = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => StatefulBuilder(
+                            builder: (ctx, setLocal) => AlertDialog(
+                              title: const Text('Test Notification'),
+                              content: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const Text(
+                                    'Choose a calm preset or type your own message:',
+                                    style: TextStyle(fontSize: 12.5),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  TextField(
+                                    maxLines: 2,
+                                    decoration: InputDecoration(
+                                      hintText: customMsg,
+                                    ),
+                                    onChanged: (v) {
+                                      if (v.trim().isNotEmpty) {
+                                        customMsg = v.trim();
+                                      }
+                                    },
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
+                                    children: presets.map((p) {
+                                      return ActionChip(
+                                        label: Text(
+                                          p.split('—').first.trim(),
+                                          style: const TextStyle(fontSize: 11),
+                                        ),
+                                        onPressed: () =>
+                                            setLocal(() => customMsg = p),
+                                      );
+                                    }).toList(),
+                                  ),
+                                ],
                               ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx, false),
+                                  child: const Text('Cancel'),
+                                ),
+                                FilledButton(
+                                  onPressed: () => Navigator.pop(ctx, true),
+                                  child: const Text('Send now'),
+                                ),
+                              ],
                             ),
-                          );
+                          ),
+                        );
+                        if (send != true) return;
+                        if (kIsWeb) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                behavior: SnackBarBehavior.floating,
+                                content: Text(
+                                  'Preview: “$customMsg” (Real status-bar alerts fire on Android/iOS.)',
+                                ),
+                              ),
+                            );
+                          }
                           return;
                         }
                         final granted = await NotificationService.instance
@@ -199,8 +264,7 @@ class SettingsScreen extends StatelessWidget {
                               .showDiscreetReminder(
                             id: 99,
                             title: 'Phasis',
-                            body:
-                                'A gentle reminder from Phasis — notifications are working!',
+                            body: customMsg,
                           );
                         }
                         if (context.mounted) {
@@ -209,8 +273,8 @@ class SettingsScreen extends StatelessWidget {
                               behavior: SnackBarBehavior.floating,
                               content: Text(
                                 granted
-                                    ? 'Test notification sent!'
-                                    : 'Notification permission was denied.',
+                                    ? 'Sent to your status bar!'
+                                    : 'Notification permission was denied in phone settings.',
                               ),
                             ),
                           );

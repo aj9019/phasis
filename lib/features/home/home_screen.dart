@@ -256,7 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 16),
           // Swipeable PageView between Monthly Cycle Circle and Hormone Graph
           SizedBox(
-            height: 312,
+            height: 368,
             child: PageView(
               controller: _heroPageCtrl,
               physics: const BouncingScrollPhysics(),

@@ -65,16 +65,21 @@ class NotificationService {
     try {
       const details = NotificationDetails(
         android: AndroidNotificationDetails(
-          'phasis_reminders',
-          'Phasis Reminders',
-          channelDescription: 'Gentle, discreet local reminders from Phasis.',
-          importance: Importance.high,
+          'phasis_calm_v2',
+          'Phasis Gentle Reminders',
+          channelDescription:
+              'Calm, discreet local reminders from Phasis on your status bar.',
+          importance: Importance.max,
           priority: Priority.high,
           visibility: NotificationVisibility.private,
           playSound: true,
+          enableVibration: true,
+          ticker: 'Phasis reminder',
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
+          presentBanner: true,
+          presentList: true,
           presentSound: true,
           presentBadge: false,
         ),

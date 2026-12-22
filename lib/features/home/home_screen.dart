@@ -1015,17 +1015,17 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
     'estrogen': (
       'Estrogen',
       PhasisColors.blushDeep,
-      'Rises in the first half of the cycle to support energy and mood, peaking just before mid-cycle with a gentler second wave later.',
+      'Boosts energy & mood; peaks near mid-cycle.',
     ),
     'progesterone': (
       'Progesterone',
       Color(0xFF9C7CE3),
-      'Rises smoothly in the second half of the cycle, creating a calmer, warmer phase before gently dipping as the next cycle approaches.',
+      'Brings a calmer phase in the second half.',
     ),
     'lh': (
       'LH Surge',
       PhasisColors.orange,
-      'Stays low most of the month, then makes a brief, sharp peak near mid-cycle to signal the transition into the second half.',
+      'Brief mid-cycle peak signaling ovulation.',
     ),
   };
 

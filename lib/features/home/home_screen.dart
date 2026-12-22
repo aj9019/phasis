@@ -130,6 +130,14 @@ class _HomeScreenState extends State<HomeScreen> {
         : 5;
     final double periodFraction = (periodDays / totalDays).clamp(0.04, 0.45);
     final double estFraction = (5 / totalDays).clamp(0.06, 0.25);
+    final bool showOvulation = widget.store.showOvulation && pred.hasEstimate;
+    final int ovDay = (totalDays - 14).clamp(8, totalDays - 8);
+    final DateTime? fertileStart = pred.lastPeriod?.start.add(
+      Duration(days: (ovDay - 4).clamp(1, totalDays)),
+    );
+    final DateTime? fertileEnd = pred.lastPeriod?.start.add(
+      Duration(days: (ovDay + 1).clamp(1, totalDays)),
+    );
 
     String chip = 'READY';
     String bigText = '—';
@@ -288,6 +296,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             periodFraction: periodFraction,
                             estFraction: estFraction,
                             hasEstimate: pred.hasEstimate,
+                            showOvulation: showOvulation,
+                            ovulationFraction:
+                                ((ovDay - 1) / totalDays).clamp(0.2, 0.8),
                             flow: flow,
                           ),
                           child: child,
@@ -390,6 +401,29 @@ class _HomeScreenState extends State<HomeScreen> {
               height: 1.45,
             ),
           ),
+          if (showOvulation && fertileStart != null && fertileEnd != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: PhasisColors.orange.withValues(alpha: 0.14),
+                border: Border.all(
+                  color: PhasisColors.orange.withValues(alpha: 0.3),
+                  width: 1,
+                ),
+              ),
+              child: Text(
+                'Fertile window estimate: ${formatReadable(fertileStart)} – ${formatReadable(fertileEnd)} (peak ~Day $ovDay). Estimate only, not contraception guidance.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  height: 1.38,
+                  color: PhasisColors.lightInk,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -1496,6 +1530,8 @@ class _MonthlyCycleCirclePainter extends CustomPainter {
   final double periodFraction;
   final double estFraction;
   final bool hasEstimate;
+  final bool showOvulation;
+  final double ovulationFraction;
   final String? flow;
 
   _MonthlyCycleCirclePainter({
@@ -1503,6 +1539,8 @@ class _MonthlyCycleCirclePainter extends CustomPainter {
     required this.periodFraction,
     required this.estFraction,
     required this.hasEstimate,
+    this.showOvulation = false,
+    this.ovulationFraction = 0.5,
     this.flow,
   });
 
@@ -1583,6 +1621,42 @@ class _MonthlyCycleCirclePainter extends CustomPainter {
       false,
       periodPaint,
     );
+
+    // Optional glowing fertile window & peak ovulation arc
+    if (showOvulation) {
+      final fStart = -math.pi / 2 + 2 * math.pi * (ovulationFraction - 0.14);
+      const fSweep = 2 * math.pi * 0.20;
+      canvas.drawArc(
+        rect,
+        fStart,
+        fSweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth + 4
+          ..strokeCap = StrokeCap.round
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7)
+          ..color = PhasisColors.orange.withValues(alpha: 0.42),
+      );
+      canvas.drawArc(
+        rect,
+        fStart,
+        fSweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = strokeWidth * 0.72
+          ..strokeCap = StrokeCap.round
+          ..color = const Color(0xFFFFB56B),
+      );
+      final ovAngle = -math.pi / 2 + 2 * math.pi * ovulationFraction;
+      final ovPt = Offset(
+        center.dx + math.cos(ovAngle) * radius,
+        center.dy + math.sin(ovAngle) * radius,
+      );
+      canvas.drawCircle(ovPt, 8.5, Paint()..color = Colors.white);
+      canvas.drawCircle(ovPt, 5, Paint()..color = PhasisColors.orange);
+    }
 
     // Estimated next window arc positioned accurately right before cycle wraps
     if (hasEstimate) {

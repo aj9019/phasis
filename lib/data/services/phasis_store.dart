@@ -21,6 +21,7 @@ class PhasisStore extends ChangeNotifier {
   String? _appLockPin;
   bool _isLocked = false;
   bool _waterReminder = false;
+  bool _showOvulation = false;
   int _waterGoal = 8;
   int? _customCycleLength;
   final Map<String, int> _waterByDate = {};
@@ -42,6 +43,7 @@ class PhasisStore extends ChangeNotifier {
   bool get appLock => _appLock;
   bool get isLocked => _isLocked && _appLock && _appLockPin != null;
   bool get waterReminder => _waterReminder;
+  bool get showOvulation => _showOvulation;
   int get waterGoal => _waterGoal;
   int? get customCycleLength => _customCycleLength;
   int waterFor(DateTime date) => _waterByDate[formatIso(dateOnly(date))] ?? 0;
@@ -86,6 +88,7 @@ class PhasisStore extends ChangeNotifier {
       }
 
       _waterReminder = data['water_reminder'] == true;
+      _showOvulation = data['show_ovulation'] == true;
       _waterGoal = (data['water_goal'] as num?)?.toInt() ?? 8;
       _customCycleLength = (data['custom_cycle_length'] as num?)?.toInt();
       _waterByDate.clear();
@@ -147,6 +150,7 @@ class PhasisStore extends ChangeNotifier {
       'app_lock': _appLock,
       'app_lock_pin': _appLockPin,
       'water_reminder': _waterReminder,
+      'show_ovulation': _showOvulation,
       'water_goal': _waterGoal,
       'custom_cycle_length': _customCycleLength,
       'water_by_date': _waterByDate,
@@ -213,6 +217,12 @@ class PhasisStore extends ChangeNotifier {
 
   void setReminderTime(TimeOfDay time) {
     _reminderTime = time;
+    _persist();
+    notifyListeners();
+  }
+
+  void setShowOvulation(bool value) {
+    _showOvulation = value;
     _persist();
     notifyListeners();
   }

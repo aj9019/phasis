@@ -291,6 +291,18 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     SwitchListTile(
                       title: const Text(
+                        'Ovulation & fertile window',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: const Text(
+                        'Show an estimated fertile window arc on your cycle ring',
+                      ),
+                      value: store.showOvulation,
+                      onChanged: store.setShowOvulation,
+                    ),
+                    softDivider,
+                    SwitchListTile(
+                      title: const Text(
                         'App Lock',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),

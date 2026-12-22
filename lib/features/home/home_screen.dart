@@ -1063,130 +1063,84 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
       physics: const NeverScrollableScrollPhysics(),
       child: Column(
         children: [
-          // Live readout header bar
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 240),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(99),
-                    color: active.$2.withValues(alpha: 0.16),
-                    border: Border.all(
-                      color: active.$2.withValues(alpha: 0.35),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: active.$2,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          'Day $inspectedDay · ${active.$1} ${_phaseTag(activeLevel)} (${(activeLevel * 100).round()}%)',
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: PhasisColors.lightInk,
-                          ),
-                        ),
-                      ),
-                    ],
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(99),
+                  color: active.$2.withValues(alpha: 0.14),
+                ),
+                child: Text(
+                  'Day $inspectedDay · ${active.$1}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: active.$2,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
               if (_scrubFrac != null)
                 GestureDetector(
                   onTap: () => setState(() => _scrubFrac = null),
                   child: const Text(
-                    'Reset to Today',
+                    'Today',
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: PhasisColors.berry,
                     ),
                   ),
-                )
-              else
-                const Text(
-                  'Drag to inspect',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: PhasisColors.lightMuted,
-                  ),
                 ),
             ],
           ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.fromLTRB(6, 10, 6, 4),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              color: Colors.white.withValues(alpha: 0.42),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.72),
-                width: 1,
-              ),
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final w = constraints.maxWidth;
-                void updateScrub(Offset localPos) {
-                  setState(() {
-                    _scrubFrac = (localPos.dx / w).clamp(0.0, 1.0);
-                  });
-                }
+          const SizedBox(height: 12),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final w = constraints.maxWidth;
+              void updateScrub(Offset localPos) {
+                setState(() {
+                  _scrubFrac = (localPos.dx / w).clamp(0.0, 1.0);
+                });
+              }
 
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) => updateScrub(d.localPosition),
-                  onHorizontalDragUpdate: (d) => updateScrub(d.localPosition),
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 1100),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, reveal, _) {
-                      return AnimatedBuilder(
-                        animation: _pulseCtrl,
-                        builder: (context, _) {
-                          return SizedBox(
-                            height: 126,
-                            width: double.infinity,
-                            child: CustomPaint(
-                              painter: _HormoneCurvesPainter(
-                                dayFraction: dayFrac,
-                                selectedHormone: _selected,
-                                reveal: reveal,
-                                pulse: _pulseCtrl.value,
-                              ),
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (d) => updateScrub(d.localPosition),
+                onHorizontalDragUpdate: (d) => updateScrub(d.localPosition),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 1100),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, reveal, _) {
+                    return AnimatedBuilder(
+                      animation: _pulseCtrl,
+                      builder: (context, _) {
+                        return SizedBox(
+                          height: 196,
+                          width: double.infinity,
+                          child: CustomPaint(
+                            painter: _HormoneCurvesPainter(
+                              dayFraction: dayFrac,
+                              selectedHormone: _selected,
+                              reveal: reveal,
+                              pulse: _pulseCtrl.value,
                             ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              );
+            },
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
           Wrap(
-            spacing: 8,
-            runSpacing: 6,
+            spacing: 10,
+            runSpacing: 8,
             alignment: WrapAlignment.center,
             children: _info.entries.map((entry) {
               final isActive = entry.key == _selected;
@@ -1196,14 +1150,14 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 5,
+                    horizontal: 13,
+                    vertical: 6,
                   ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(99),
                     color: isActive
                         ? color.withValues(alpha: 0.20)
-                        : Colors.white.withValues(alpha: 0.62),
+                        : Colors.white.withValues(alpha: 0.56),
                     border: Border.all(
                       color: isActive ? color : Colors.white,
                       width: 1.1,
@@ -1224,7 +1178,7 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
                       Text(
                         label,
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 12,
                           fontWeight:
                               isActive ? FontWeight.w700 : FontWeight.w600,
                           color: PhasisColors.lightInk,
@@ -1235,84 +1189,6 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
                 ),
               );
             }).toList(),
-          ),
-          const SizedBox(height: 10),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 240),
-            child: Container(
-              key: ValueKey(_selected),
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                color: Colors.white.withValues(alpha: 0.64),
-                border: Border.all(
-                  color: active.$2.withValues(alpha: 0.25),
-                  width: 1,
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 4,
-                    height: 38,
-                    margin: const EdgeInsets.only(top: 2, right: 10),
-                    decoration: BoxDecoration(
-                      color: active.$2,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${active.$1} · ${_phaseTag(activeLevel)} (${(activeLevel * 100).round()}%)',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: active.$2,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          active.$3,
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            height: 1.4,
-                            color: PhasisColors.lightInk,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Icon(
-                Icons.info_outline_rounded,
-                size: 12.5,
-                color: PhasisColors.lightMuted,
-              ),
-              SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  'Illustrative science-backed curve — not a lab test. Every cycle is unique.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontStyle: FontStyle.italic,
-                    color: PhasisColors.lightMuted,
-                  ),
-                ),
-              ),
-            ],
           ),
         ],
       ),

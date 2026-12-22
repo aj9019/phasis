@@ -555,25 +555,36 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
 
   static const _frontZones =
       <({String id, String label, IconData icon, double x, double y})>[
-    (id: 'pain_head', label: 'Head', icon: Icons.psychology_outlined, x: 0.50, y: 0.11),
-    (id: 'pain_chest', label: 'Chest', icon: Icons.favorite_border_rounded, x: 0.50, y: 0.29),
-    (id: 'pain_upper_belly', label: 'Upper Belly', icon: Icons.spa_outlined, x: 0.50, y: 0.40),
-    (id: 'pain_lower_belly', label: 'Lower Belly', icon: Icons.healing_outlined, x: 0.50, y: 0.49),
-    (id: 'pain_pelvis', label: 'Pelvis', icon: Icons.adjust_rounded, x: 0.50, y: 0.57),
-    (id: 'pain_left_thigh', label: 'Left Thigh', icon: Icons.directions_walk_rounded, x: 0.41, y: 0.70),
-    (id: 'pain_right_thigh', label: 'Right Thigh', icon: Icons.directions_walk_rounded, x: 0.59, y: 0.70),
-    (id: 'pain_legs', label: 'Legs', icon: Icons.airline_seat_legroom_normal_rounded, x: 0.50, y: 0.87),
+    (id: 'pain_head', label: 'Head', icon: Icons.psychology_outlined, x: 0.50, y: 0.10),
+    (id: 'pain_left_temple', label: 'Left Temple', icon: Icons.adjust_rounded, x: 0.43, y: 0.10),
+    (id: 'pain_right_temple', label: 'Right Temple', icon: Icons.adjust_rounded, x: 0.57, y: 0.10),
+    (id: 'pain_neck_front', label: 'Neck', icon: Icons.face_retouching_natural_outlined, x: 0.50, y: 0.19),
+    (id: 'pain_left_chest', label: 'Left Chest', icon: Icons.favorite_border_rounded, x: 0.43, y: 0.29),
+    (id: 'pain_right_chest', label: 'Right Chest', icon: Icons.favorite_border_rounded, x: 0.57, y: 0.29),
+    (id: 'pain_upper_belly', label: 'Upper Belly', icon: Icons.spa_outlined, x: 0.50, y: 0.39),
+    (id: 'pain_lower_belly', label: 'Lower Belly', icon: Icons.healing_outlined, x: 0.50, y: 0.47),
+    (id: 'pain_left_side', label: 'Left Side', icon: Icons.circle_outlined, x: 0.40, y: 0.48),
+    (id: 'pain_right_side', label: 'Right Side', icon: Icons.circle_outlined, x: 0.60, y: 0.48),
+    (id: 'pain_pelvis', label: 'Pelvis', icon: Icons.adjust_rounded, x: 0.50, y: 0.56),
+    (id: 'pain_left_thigh', label: 'Left Thigh', icon: Icons.directions_walk_rounded, x: 0.43, y: 0.70),
+    (id: 'pain_right_thigh', label: 'Right Thigh', icon: Icons.directions_walk_rounded, x: 0.57, y: 0.70),
+    (id: 'pain_knees', label: 'Knees', icon: Icons.airline_seat_legroom_normal_rounded, x: 0.50, y: 0.80),
+    (id: 'pain_legs', label: 'Legs', icon: Icons.directions_run_rounded, x: 0.50, y: 0.90),
   ];
 
   static const _backZones =
       <({String id, String label, IconData icon, double x, double y})>[
+    (id: 'pain_back_head', label: 'Head', icon: Icons.psychology_outlined, x: 0.50, y: 0.10),
     (id: 'pain_neck', label: 'Neck', icon: Icons.face_retouching_natural_outlined, x: 0.50, y: 0.19),
-    (id: 'pain_upper_back', label: 'Upper Back', icon: Icons.accessibility_new_rounded, x: 0.50, y: 0.31),
+    (id: 'pain_left_shoulder', label: 'L. Shoulder', icon: Icons.accessibility_new_rounded, x: 0.37, y: 0.25),
+    (id: 'pain_right_shoulder', label: 'R. Shoulder', icon: Icons.accessibility_new_rounded, x: 0.63, y: 0.25),
+    (id: 'pain_upper_back', label: 'Upper Back', icon: Icons.accessibility_new_rounded, x: 0.50, y: 0.30),
+    (id: 'pain_mid_back', label: 'Mid Back', icon: Icons.spa_outlined, x: 0.50, y: 0.39),
     (id: 'pain_lower_back', label: 'Lower Back', icon: Icons.airline_seat_recline_normal_rounded, x: 0.50, y: 0.47),
-    (id: 'pain_hips', label: 'Hips', icon: Icons.panorama_horizontal_rounded, x: 0.50, y: 0.58),
-    (id: 'pain_left_hip', label: 'Left Glute', icon: Icons.circle_outlined, x: 0.40, y: 0.61),
-    (id: 'pain_right_hip', label: 'Right Glute', icon: Icons.circle_outlined, x: 0.60, y: 0.61),
-    (id: 'pain_calves', label: 'Calves', icon: Icons.directions_run_rounded, x: 0.50, y: 0.83),
+    (id: 'pain_left_hip', label: 'Left Hip', icon: Icons.circle_outlined, x: 0.40, y: 0.56),
+    (id: 'pain_right_hip', label: 'Right Hip', icon: Icons.circle_outlined, x: 0.60, y: 0.56),
+    (id: 'pain_tailbone', label: 'Tailbone', icon: Icons.adjust_rounded, x: 0.50, y: 0.59),
+    (id: 'pain_calves', label: 'Calves', icon: Icons.directions_run_rounded, x: 0.50, y: 0.84),
   ];
 
   @override
@@ -876,66 +887,66 @@ class _BodySilhouettePainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
     );
 
-    // Smooth head (subtle oval)
+    // Slender oval head
     final headRect = Rect.fromCenter(
-      center: Offset(w * 0.50, h * 0.105),
-      width: w * 0.19,
-      height: h * 0.135,
+      center: Offset(w * 0.50, h * 0.10),
+      width: w * 0.165,
+      height: h * 0.125,
     );
     canvas.drawOval(headRect, fillPaint);
     canvas.drawOval(headRect, strokePaint);
 
-    // Continuous graceful upper-to-lower body contour
+    // Slender, graceful female figure silhouette
     final body = Path()
-      // Start at left neck base
-      ..moveTo(w * 0.455, h * 0.175)
-      ..lineTo(w * 0.45, h * 0.21)
-      // Left shoulder to left arm
-      ..quadraticBezierTo(w * 0.31, h * 0.22, w * 0.26, h * 0.28)
-      ..quadraticBezierTo(w * 0.20, h * 0.39, w * 0.17, h * 0.51)
-      ..quadraticBezierTo(w * 0.16, h * 0.545, w * 0.195, h * 0.545)
-      ..quadraticBezierTo(w * 0.225, h * 0.54, w * 0.245, h * 0.50)
-      ..quadraticBezierTo(w * 0.275, h * 0.39, w * 0.315, h * 0.31)
-      // Left torso & waist curve
-      ..quadraticBezierTo(w * 0.335, h * 0.39, w * 0.355, h * 0.435)
-      ..quadraticBezierTo(w * 0.295, h * 0.525, w * 0.315, h * 0.625)
-      // Left leg outer
-      ..quadraticBezierTo(w * 0.32, h * 0.78, w * 0.355, h * 0.935)
-      ..quadraticBezierTo(w * 0.375, h * 0.965, w * 0.42, h * 0.96)
-      ..quadraticBezierTo(w * 0.45, h * 0.955, w * 0.455, h * 0.92)
-      // Left leg inner up to pelvis
-      ..quadraticBezierTo(w * 0.475, h * 0.76, w * 0.488, h * 0.63)
-      ..quadraticBezierTo(w * 0.50, h * 0.615, w * 0.512, h * 0.63)
-      // Right leg inner down
-      ..quadraticBezierTo(w * 0.525, h * 0.76, w * 0.545, h * 0.92)
-      ..quadraticBezierTo(w * 0.55, h * 0.955, w * 0.58, h * 0.96)
-      ..quadraticBezierTo(w * 0.625, h * 0.965, w * 0.645, h * 0.935)
-      // Right leg outer up to hip
-      ..quadraticBezierTo(w * 0.68, h * 0.78, w * 0.685, h * 0.625)
-      // Right waist & torso
-      ..quadraticBezierTo(w * 0.705, h * 0.525, w * 0.645, h * 0.435)
-      ..quadraticBezierTo(w * 0.665, h * 0.39, w * 0.685, h * 0.31)
-      // Right arm down & back up to shoulder
-      ..quadraticBezierTo(w * 0.725, h * 0.39, w * 0.755, h * 0.50)
-      ..quadraticBezierTo(w * 0.775, h * 0.54, w * 0.805, h * 0.545)
-      ..quadraticBezierTo(w * 0.84, h * 0.545, w * 0.83, h * 0.51)
-      ..quadraticBezierTo(w * 0.80, h * 0.39, w * 0.74, h * 0.28)
-      ..quadraticBezierTo(w * 0.69, h * 0.22, w * 0.55, h * 0.21)
-      ..lineTo(w * 0.545, h * 0.175)
+      // Left slender neck
+      ..moveTo(w * 0.465, h * 0.165)
+      ..lineTo(w * 0.46, h * 0.205)
+      // Left soft shoulder into slim arm
+      ..quadraticBezierTo(w * 0.35, h * 0.215, w * 0.31, h * 0.27)
+      ..quadraticBezierTo(w * 0.255, h * 0.38, w * 0.225, h * 0.515)
+      ..quadraticBezierTo(w * 0.22, h * 0.545, w * 0.245, h * 0.545)
+      ..quadraticBezierTo(w * 0.27, h * 0.54, w * 0.285, h * 0.50)
+      ..quadraticBezierTo(w * 0.31, h * 0.39, w * 0.345, h * 0.315)
+      // Left bust -> slender waist -> softly rounded hip
+      ..quadraticBezierTo(w * 0.375, h * 0.38, w * 0.395, h * 0.425)
+      ..quadraticBezierTo(w * 0.335, h * 0.505, w * 0.345, h * 0.605)
+      // Left slim leg outer
+      ..quadraticBezierTo(w * 0.365, h * 0.77, w * 0.395, h * 0.935)
+      ..quadraticBezierTo(w * 0.41, h * 0.962, w * 0.445, h * 0.958)
+      ..quadraticBezierTo(w * 0.468, h * 0.952, w * 0.47, h * 0.92)
+      // Left leg inner
+      ..quadraticBezierTo(w * 0.482, h * 0.76, w * 0.492, h * 0.62)
+      ..quadraticBezierTo(w * 0.50, h * 0.608, w * 0.508, h * 0.62)
+      // Right leg inner
+      ..quadraticBezierTo(w * 0.518, h * 0.76, w * 0.53, h * 0.92)
+      ..quadraticBezierTo(w * 0.532, h * 0.952, w * 0.555, h * 0.958)
+      ..quadraticBezierTo(w * 0.59, h * 0.962, w * 0.605, h * 0.935)
+      // Right slim leg outer
+      ..quadraticBezierTo(w * 0.635, h * 0.77, w * 0.655, h * 0.605)
+      // Right hip -> slender waist -> bust
+      ..quadraticBezierTo(w * 0.665, h * 0.505, w * 0.605, h * 0.425)
+      ..quadraticBezierTo(w * 0.625, h * 0.38, w * 0.655, h * 0.315)
+      // Right slim arm back up to soft shoulder
+      ..quadraticBezierTo(w * 0.69, h * 0.39, w * 0.715, h * 0.50)
+      ..quadraticBezierTo(w * 0.73, h * 0.54, w * 0.755, h * 0.545)
+      ..quadraticBezierTo(w * 0.78, h * 0.545, w * 0.775, h * 0.515)
+      ..quadraticBezierTo(w * 0.745, h * 0.38, w * 0.69, h * 0.27)
+      ..quadraticBezierTo(w * 0.65, h * 0.215, w * 0.54, h * 0.205)
+      ..lineTo(w * 0.535, h * 0.165)
       ..close();
 
     canvas.drawPath(body, fillPaint);
     canvas.drawPath(body, strokePaint);
 
-    // Subtle delicate inner center/waist guide lines
+    // Subtle waist contour line
     final innerPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.45)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
+      ..strokeWidth = 1.1
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
-      Offset(w * 0.37, h * 0.435),
-      Offset(w * 0.63, h * 0.435),
+      Offset(w * 0.405, h * 0.425),
+      Offset(w * 0.595, h * 0.425),
       innerPaint,
     );
   }

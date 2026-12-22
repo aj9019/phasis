@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/phasis_theme.dart';
 import '../../data/models/cycle_models.dart';
 import '../../data/services/phasis_store.dart';
+import 'body_3d_view.dart';
 
 class TrackScreen extends StatefulWidget {
   final PhasisStore store;
@@ -680,8 +681,11 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
             style: TextStyle(fontSize: 12, color: PhasisColors.lightMuted),
           ),
           const SizedBox(height: 12),
-          Center(
-            child: AnimatedSwitcher(
+          Body3DView(
+            selected: widget.selected,
+            onToggle: widget.onToggle,
+            fallback: Center(
+              child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 260),
               child: SizedBox(
                 key: ValueKey(_isBackView),
@@ -780,6 +784,7 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
                   },
                 ),
               ),
+            ),
             ),
           ),
           const SizedBox(height: 10),

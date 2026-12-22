@@ -534,8 +534,8 @@ class _DatePickerTile extends StatelessWidget {
   }
 }
 
-/// Interactive minimal body silhouette for selecting painful areas.
-class _BodyPainSelector extends StatelessWidget {
+/// Interactive minimal body silhouette for selecting painful areas (Front/Back).
+class _BodyPainSelector extends StatefulWidget {
   final Set<String> selected;
   final ValueChanged<String> onToggle;
 
@@ -544,22 +544,57 @@ class _BodyPainSelector extends StatelessWidget {
     required this.onToggle,
   });
 
-  static const _zones = <({String id, String label, double x, double y})>[
+  @override
+  State<_BodyPainSelector> createState() => _BodyPainSelectorState();
+}
+
+class _BodyPainSelectorState extends State<_BodyPainSelector>
+    with SingleTickerProviderStateMixin {
+  bool _isBackView = false;
+  late final AnimationController _pulseCtrl;
+
+  static const _frontZones = <({String id, String label, double x, double y})>[
     (id: 'pain_head', label: 'Head', x: 0.50, y: 0.11),
-    (id: 'pain_chest', label: 'Chest', x: 0.50, y: 0.28),
-    (id: 'pain_upper_belly', label: 'Upper Belly', x: 0.50, y: 0.39),
+    (id: 'pain_chest', label: 'Chest', x: 0.50, y: 0.29),
+    (id: 'pain_upper_belly', label: 'Upper Belly', x: 0.50, y: 0.40),
     (id: 'pain_lower_belly', label: 'Lower Belly', x: 0.50, y: 0.49),
     (id: 'pain_pelvis', label: 'Pelvis', x: 0.50, y: 0.57),
-    (id: 'pain_lower_back', label: 'Lower Back', x: 0.24, y: 0.48),
     (id: 'pain_left_thigh', label: 'Left Thigh', x: 0.40, y: 0.70),
     (id: 'pain_right_thigh', label: 'Right Thigh', x: 0.60, y: 0.70),
-    (id: 'pain_legs', label: 'Legs', x: 0.50, y: 0.88),
+    (id: 'pain_legs', label: 'Legs', x: 0.50, y: 0.87),
+  ];
+
+  static const _backZones = <({String id, String label, double x, double y})>[
+    (id: 'pain_neck', label: 'Neck', x: 0.50, y: 0.19),
+    (id: 'pain_upper_back', label: 'Upper Back', x: 0.50, y: 0.31),
+    (id: 'pain_lower_back', label: 'Lower Back', x: 0.50, y: 0.47),
+    (id: 'pain_hips', label: 'Hips', x: 0.50, y: 0.58),
+    (id: 'pain_left_hip', label: 'Left Glute', x: 0.39, y: 0.61),
+    (id: 'pain_right_hip', label: 'Right Glute', x: 0.61, y: 0.61),
+    (id: 'pain_calves', label: 'Calves', x: 0.50, y: 0.83),
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1600),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _pulseCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final activeLabels = _zones
-        .where((z) => selected.contains(z.id))
+    final zones = _isBackView ? _backZones : _frontZones;
+    final allZones = [..._frontZones, ..._backZones];
+    final activeLabels = allZones
+        .where((z) => widget.selected.contains(z.id))
         .map((z) => z.label)
         .toList();
 
@@ -569,96 +604,168 @@ class _BodyPainSelector extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         color: Colors.white.withValues(alpha: 0.46),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.8),
+          color: Colors.white.withValues(alpha: 0.82),
           width: 1.1,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.accessibility_new_rounded,
                 size: 18,
                 color: PhasisColors.berry,
               ),
-              SizedBox(width: 6),
-              Text(
-                'Areas Paining',
-                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+              const SizedBox(width: 6),
+              const Expanded(
+                child: Text(
+                  'Areas Paining',
+                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(99),
+                  color: Colors.white.withValues(alpha: 0.72),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final item in const [(false, 'Front'), (true, 'Back')])
+                      GestureDetector(
+                        onTap: () => setState(() => _isBackView = item.$1),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(99),
+                            color: _isBackView == item.$1
+                                ? PhasisColors.berry
+                                : Colors.transparent,
+                          ),
+                          child: Text(
+                            item.$2,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: _isBackView == item.$1
+                                  ? Colors.white
+                                  : PhasisColors.lightMuted,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           const Text(
-            'Tap dots on the body diagram where you feel discomfort.',
+            'Tap dots or labels to mark discomfort areas.',
             style: TextStyle(fontSize: 12, color: PhasisColors.lightMuted),
           ),
           const SizedBox(height: 12),
           Center(
-            child: SizedBox(
-              width: 190,
-              height: 260,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final w = constraints.maxWidth;
-                  final h = constraints.maxHeight;
-                  return Stack(
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _BodySilhouettePainter(),
-                        ),
-                      ),
-                      for (final zone in _zones)
-                        Positioned(
-                          left: (zone.x * w) - 14,
-                          top: (zone.y * h) - 14,
-                          child: GestureDetector(
-                            onTap: () => onToggle(zone.id),
-                            child: Tooltip(
-                              message: zone.label,
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                width: 28,
-                                height: 28,
-                                alignment: Alignment.center,
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  width: selected.contains(zone.id) ? 18 : 13,
-                                  height: selected.contains(zone.id) ? 18 : 13,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: selected.contains(zone.id)
-                                        ? PhasisColors.berry
-                                        : Colors.white.withValues(alpha: 0.9),
-                                    border: Border.all(
-                                      color: selected.contains(zone.id)
-                                          ? Colors.white
-                                          : PhasisColors.berry
-                                              .withValues(alpha: 0.55),
-                                      width: 2,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              child: SizedBox(
+                key: ValueKey(_isBackView),
+                width: 190,
+                height: 260,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final w = constraints.maxWidth;
+                    final h = constraints.maxHeight;
+                    return AnimatedBuilder(
+                      animation: _pulseCtrl,
+                      builder: (context, _) {
+                        final pulse = _pulseCtrl.value;
+                        return Stack(
+                          children: [
+                            Positioned.fill(
+                              child: CustomPaint(
+                                painter: _BodySilhouettePainter(),
+                              ),
+                            ),
+                            for (final zone in zones)
+                              if (widget.selected.contains(zone.id))
+                                Positioned(
+                                  left: (zone.x * w) - 24 - (pulse * 6),
+                                  top: (zone.y * h) - 24 - (pulse * 6),
+                                  child: IgnorePointer(
+                                    child: Container(
+                                      width: 48 + (pulse * 12),
+                                      height: 48 + (pulse * 12),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: RadialGradient(
+                                          colors: [
+                                            PhasisColors.blushDeep.withValues(
+                                                alpha: 0.40 - (pulse * 0.16)),
+                                            PhasisColors.blushDeep
+                                                .withValues(alpha: 0.0),
+                                          ],
+                                        ),
+                                      ),
                                     ),
-                                    boxShadow: selected.contains(zone.id)
-                                        ? [
-                                            BoxShadow(
-                                              color: PhasisColors.blushDeep
-                                                  .withValues(alpha: 0.55),
-                                              blurRadius: 12,
-                                              spreadRadius: 2,
-                                            ),
-                                          ]
-                                        : null,
+                                  ),
+                                ),
+                            for (final zone in zones)
+                              Positioned(
+                                left: (zone.x * w) - 14,
+                                top: (zone.y * h) - 14,
+                                child: GestureDetector(
+                                  onTap: () => widget.onToggle(zone.id),
+                                  child: Tooltip(
+                                    message: zone.label,
+                                    child: Container(
+                                      width: 28,
+                                      height: 28,
+                                      alignment: Alignment.center,
+                                      child: AnimatedContainer(
+                                        duration:
+                                            const Duration(milliseconds: 200),
+                                        width: widget.selected.contains(zone.id)
+                                            ? 18
+                                            : 13,
+                                        height:
+                                            widget.selected.contains(zone.id)
+                                                ? 18
+                                                : 13,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: widget.selected
+                                                  .contains(zone.id)
+                                              ? PhasisColors.berry
+                                              : Colors.white
+                                                  .withValues(alpha: 0.92),
+                                          border: Border.all(
+                                            color: widget.selected
+                                                    .contains(zone.id)
+                                                ? Colors.white
+                                                : PhasisColors.berry
+                                                    .withValues(alpha: 0.55),
+                                            width: 2,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  );
-                },
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -667,10 +774,10 @@ class _BodyPainSelector extends StatelessWidget {
             spacing: 6,
             runSpacing: 6,
             alignment: WrapAlignment.center,
-            children: _zones.map((z) {
-              final isOn = selected.contains(z.id);
+            children: zones.map((z) {
+              final isOn = widget.selected.contains(z.id);
               return GestureDetector(
-                onTap: () => onToggle(z.id),
+                onTap: () => widget.onToggle(z.id),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   padding: const EdgeInsets.symmetric(
@@ -696,15 +803,22 @@ class _BodyPainSelector extends StatelessWidget {
             }).toList(),
           ),
           if (activeLabels.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Selected: ${activeLabels.join(', ')}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: PhasisColors.berry,
-              ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    'Selected (${activeLabels.length}): ${activeLabels.join(', ')}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: PhasisColors.berry,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ],

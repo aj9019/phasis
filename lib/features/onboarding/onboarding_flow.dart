@@ -88,118 +88,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 
   Widget _buildPrivacy() {
-    const muted = PhasisColors.lightMuted;
-    final softDivider = Divider(
-      height: 1,
-      indent: 52,
-      color: PhasisColors.berry.withValues(alpha: 0.12),
-    );
-    return Column(
-      key: const ValueKey('privacy'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'STEP 2 OF 3',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 11.5,
-            letterSpacing: 1.4,
-            fontWeight: FontWeight.w700,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Your privacy comes first.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: PhasisTheme.displayFont,
-            fontSize: 23,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 6),
-        const Text(
-          'Plain language summary of how Phasis keeps your records on this device.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: muted, fontSize: 13.5, height: 1.45),
-        ),
-        const SizedBox(height: 18),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            color: Colors.white.withValues(alpha: 0.44),
-          ),
-          child: Column(
-            children: [
-              const _PrivacyTile(
-                icon: Icons.lock_outline_rounded,
-                title: 'Stored on your device',
-                body: 'Your cycle records stay in local app storage.',
-              ),
-              softDivider,
-              const SizedBox(height: 10),
-              const _PrivacyTile(
-                icon: Icons.cloud_off_rounded,
-                title: 'No Phasis cloud uploads',
-                body: 'Nothing is sent to a Phasis server.',
-              ),
-              softDivider,
-              const SizedBox(height: 10),
-              const _PrivacyTile(
-                icon: Icons.person_off_outlined,
-                title: 'No account required',
-                body: 'No email, phone number, or registration needed.',
-              ),
-              softDivider,
-              const SizedBox(height: 10),
-              const _PrivacyTile(
-                icon: Icons.vpn_key_outlined,
-                title: 'Your control',
-                body: 'Export or permanently delete your records anytime.',
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 22),
-        SizedBox(
-          height: 52,
-          child: FilledButton(
-            onPressed: () => setState(() => _step = 2),
-            style: FilledButton.styleFrom(
-              backgroundColor: PhasisColors.berry.withValues(alpha: 0.82),
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: StadiumBorder(
-                side: BorderSide(
-                  color: Colors.white.withValues(alpha: 0.72),
-                  width: 1.2,
-                ),
-              ),
-            ),
-            child: const Text(
-              'Continue',
-              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 44,
-          child: TextButton(
-            onPressed: () => setState(() => _step = 0),
-            style: TextButton.styleFrom(
-              foregroundColor: PhasisColors.lightMuted,
-              shape: const StadiumBorder(),
-            ),
-            child: const Text(
-              'Back',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
-          ),
-        ),
-      ],
+    return _FeaturesShowcase(
+      key: const ValueKey('features'),
+      onContinue: () => setState(() => _step = 2),
+      onBack: () => setState(() => _step = 0),
     );
   }
 
@@ -547,15 +439,23 @@ class _AnimatedWelcomeSequenceState extends State<_AnimatedWelcomeSequence>
                       ),
                     ),
                     const SizedBox(height: 36),
-                    _PressHoldOrbButton(onComplete: widget.onComplete),
-                    const SizedBox(height: 32),
-                    const Text(
-                      'PRESS AND HOLD',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.8,
-                        color: PhasisColors.lightMuted,
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: FilledButton.icon(
+                        onPressed: widget.onComplete,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: PhasisColors.berry,
+                          foregroundColor: Colors.white,
+                        ),
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 19),
+                        label: const Text(
+                          'Get Started',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -565,6 +465,202 @@ class _AnimatedWelcomeSequenceState extends State<_AnimatedWelcomeSequence>
           ],
         );
       },
+    );
+  }
+}
+
+class _FeaturesShowcase extends StatefulWidget {
+  final VoidCallback onContinue;
+  final VoidCallback onBack;
+  const _FeaturesShowcase({
+    super.key,
+    required this.onContinue,
+    required this.onBack,
+  });
+
+  @override
+  State<_FeaturesShowcase> createState() => _FeaturesShowcaseState();
+}
+
+class _FeaturesShowcaseState extends State<_FeaturesShowcase>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  static const _features = [
+    (
+      Icons.donut_large_rounded,
+      'Cycle Ring & Hormone Waves',
+      'Watch your flow, fertile window, and hormone rhythm smoothly.',
+      Color(0xFFE96B96),
+    ),
+    (
+      Icons.accessibility_new_rounded,
+      '3D Body Pain Tracker',
+      'Rotate the 3D model and tap exact areas where you feel discomfort.',
+      Color(0xFFFF9B73),
+    ),
+    (
+      Icons.water_drop_rounded,
+      'Water & Calm Reminders',
+      'Gentle status-bar nudges and hydration tracking with medical tips.',
+      Color(0xFF4CA8DA),
+    ),
+    (
+      Icons.lock_outline_rounded,
+      'Private by Design',
+      'No account, no cloud uploads — everything stays safely on your device.',
+      Color(0xFFA94D78),
+    ),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'STEP 2 OF 3',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 11.5,
+            letterSpacing: 1.4,
+            fontWeight: FontWeight.w700,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Designed around you.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: PhasisTheme.displayFont,
+            fontSize: 23,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Everything you need to understand your cycle in one calm space.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: PhasisColors.lightMuted,
+            fontSize: 13.5,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 18),
+        for (var i = 0; i < _features.length; i++)
+          AnimatedBuilder(
+            animation: _ctrl,
+            builder: (context, child) {
+              final start = (i * 0.14).clamp(0.0, 0.7);
+              final end = (start + 0.48).clamp(0.0, 1.0);
+              final t = CurvedAnimation(
+                parent: _ctrl,
+                curve: Interval(start, end, curve: Curves.easeOutCubic),
+              ).value;
+              return Opacity(
+                opacity: t,
+                child: Transform.translate(
+                  offset: Offset(0, (1 - t) * 20),
+                  child: child,
+                ),
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  color: Colors.white.withValues(alpha: 0.56),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    width: 1.1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _features[i].$4.withValues(alpha: 0.16),
+                      ),
+                      child: Icon(
+                        _features[i].$1,
+                        size: 20,
+                        color: _features[i].$4,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _features[i].$2,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: PhasisColors.lightInk,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _features[i].$3,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              height: 1.38,
+                              color: PhasisColors.lightMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 52,
+          child: FilledButton(
+            onPressed: widget.onContinue,
+            style: FilledButton.styleFrom(
+              backgroundColor: PhasisColors.berry,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Continue'),
+          ),
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 42,
+          child: TextButton(
+            onPressed: widget.onBack,
+            child: const Text('Back'),
+          ),
+        ),
+      ],
     );
   }
 }

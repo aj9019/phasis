@@ -690,8 +690,8 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
               duration: const Duration(milliseconds: 260),
               child: SizedBox(
                 key: ValueKey(_isBackView),
-                width: 170,
-                height: 310,
+                width: 220,
+                height: 300,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final w = constraints.maxWidth;
@@ -703,23 +703,11 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
                         return Stack(
                           children: [
                             Positioned.fill(
-                              child: ColorFiltered(
-                                colorFilter: const ColorFilter.mode(
-                                  Color(0xFFF6C6D5),
-                                  BlendMode.modulate,
-                                ),
-                                child: Opacity(
-                                  opacity: 0.94,
-                                  child: Image.asset(
-                                    _isBackView
-                                        ? 'assets/images/body_back.png'
-                                        : 'assets/images/body_front.png',
-                                    fit: BoxFit.contain,
-                                    color: PhasisColors.berry
-                                        .withValues(alpha: 0.16),
-                                    colorBlendMode: BlendMode.darken,
-                                  ),
-                                ),
+                              child: Image.asset(
+                                _isBackView
+                                    ? 'assets/images/body_back.png'
+                                    : 'assets/images/body_front.png',
+                                fit: BoxFit.contain,
                               ),
                             ),
                             for (final zone in zones)

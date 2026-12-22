@@ -380,24 +380,15 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             }),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Text(
             caption,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 12.5,
               color: PhasisColors.lightMuted,
               height: 1.45,
             ),
-          ),
-          const SizedBox(height: 12),
-          const Wrap(
-            spacing: 16,
-            children: [
-              _LegendDot(PhasisColors.berry, 'Period'),
-              _LegendDot(PhasisColors.blushDeep, 'Current Progress'),
-              _LegendDot(PhasisColors.lavender, 'Estimated Window'),
-            ],
           ),
         ],
       ),

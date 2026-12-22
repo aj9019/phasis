@@ -154,69 +154,106 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'Monthly Cycle',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(width: 6),
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    tooltip: 'How to read this circle',
-                    icon: Icon(
-                      Icons.info_outline_rounded,
-                      size: 18,
-                      color: PhasisColors.berry.withValues(alpha: 0.78),
+              Expanded(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Flexible(
+                      child: Text(
+                        'Cycle',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                    onPressed: () => _showCircleGuideDialog(
-                      context,
-                      progress: progress,
-                      periodFraction: periodFraction,
-                      estFraction: estFraction,
-                      hasEstimate: pred.hasEstimate,
-                      flow: flow,
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: false, label: Text('Circle')),
-                      ButtonSegment(value: true, label: Text('Hormones')),
-                    ],
-                    selected: {_showHormoneGraph},
-                    showSelectedIcon: false,
-                    style: SegmentedButton.styleFrom(
+                    const SizedBox(width: 4),
+                    IconButton(
                       visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      tooltip: 'How to read this circle',
+                      icon: Icon(
+                        Icons.info_outline_rounded,
+                        size: 18,
+                        color: PhasisColors.berry.withValues(alpha: 0.78),
+                      ),
+                      onPressed: () => _showCircleGuideDialog(
+                        context,
+                        progress: progress,
+                        periodFraction: periodFraction,
+                        estFraction: estFraction,
+                        hasEstimate: pred.hasEstimate,
+                        flow: flow,
+                      ),
                     ),
-                    onSelectionChanged: (s) {
-                      final toGraph = s.first;
-                      setState(() => _showHormoneGraph = toGraph);
-                      _heroPageCtrl.animateToPage(
-                        toGraph ? 1 : 0,
-                        duration: const Duration(milliseconds: 360),
-                        curve: Curves.easeOutCubic,
-                      );
-                    },
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(99),
+                  color: Colors.white.withValues(alpha: 0.58),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    width: 1,
                   ),
-                ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final item in const [
+                      (false, 'Ring'),
+                      (true, 'Graph'),
+                    ])
+                      GestureDetector(
+                        onTap: () {
+                          if (_showHormoneGraph == item.$1) return;
+                          setState(() => _showHormoneGraph = item.$1);
+                          _heroPageCtrl.animateToPage(
+                            item.$1 ? 1 : 0,
+                            duration: const Duration(milliseconds: 340),
+                            curve: Curves.easeOutCubic,
+                          );
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(99),
+                            color: _showHormoneGraph == item.$1
+                                ? PhasisColors.berry
+                                : Colors.transparent,
+                          ),
+                          child: Text(
+                            item.$2,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: _showHormoneGraph == item.$1
+                                  ? Colors.white
+                                  : PhasisColors.lightMuted,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
           // Swipeable PageView between Monthly Cycle Circle and Hormone Graph
           SizedBox(
             height: 280,

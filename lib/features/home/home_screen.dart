@@ -1042,41 +1042,48 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 240),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(99),
-                  color: active.$2.withValues(alpha: 0.16),
-                  border: Border.all(
-                    color: active.$2.withValues(alpha: 0.35),
-                    width: 1,
+              Flexible(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 240),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(99),
+                    color: active.$2.withValues(alpha: 0.16),
+                    border: Border.all(
+                      color: active.$2.withValues(alpha: 0.35),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: active.$2,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Day $inspectedDay · ${active.$1} ${_phaseTag(activeLevel)} (${(activeLevel * 100).round()}%)',
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: PhasisColors.lightInk,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: active.$2,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Day $inspectedDay · ${active.$1} ${_phaseTag(activeLevel)} (${(activeLevel * 100).round()}%)',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: PhasisColors.lightInk,
-                      ),
-                    ),
-                  ],
-                ),
               ),
+              const SizedBox(width: 8),
               if (_scrubFrac != null)
                 GestureDetector(
                   onTap: () => setState(() => _scrubFrac = null),

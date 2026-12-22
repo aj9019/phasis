@@ -264,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 16),
           // Swipeable PageView between Monthly Cycle Circle and Hormone Graph
           SizedBox(
-            height: 368,
+            height: 384,
             child: PageView(
               controller: _heroPageCtrl,
               physics: const BouncingScrollPhysics(),
@@ -994,6 +994,8 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
     with SingleTickerProviderStateMixin {
   String _selected = 'estrogen';
   double? _scrubFrac;
+  bool _showTip = false;
+  Timer? _tipHideTimer;
   late final AnimationController _pulseCtrl;
 
   @override
@@ -1007,8 +1009,20 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
 
   @override
   void dispose() {
+    _tipHideTimer?.cancel();
     _pulseCtrl.dispose();
     super.dispose();
+  }
+
+  void _selectHormone(String key) {
+    _tipHideTimer?.cancel();
+    setState(() {
+      _selected = key;
+      _showTip = true;
+    });
+    _tipHideTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _showTip = false);
+    });
   }
 
   static const _info = <String, (String label, Color color, String desc)>{
@@ -1119,7 +1133,7 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
                       animation: _pulseCtrl,
                       builder: (context, _) {
                         return SizedBox(
-                          height: 196,
+                          height: 228,
                           width: double.infinity,
                           child: CustomPaint(
                             painter: _HormoneCurvesPainter(
@@ -1146,7 +1160,7 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
               final isActive = entry.key == _selected;
               final (label, color, _) = entry.value;
               return GestureDetector(
-                onTap: () => setState(() => _selected = entry.key),
+                onTap: () => _selectHormone(entry.key),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
                   padding: const EdgeInsets.symmetric(
@@ -1189,6 +1203,35 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
                 ),
               );
             }).toList(),
+          ),
+          const SizedBox(height: 10),
+          AnimatedOpacity(
+            opacity: _showTip ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 280),
+            child: IgnorePointer(
+              ignoring: !_showTip,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(99),
+                  color: Colors.white.withValues(alpha: 0.78),
+                  border: Border.all(
+                    color: active.$2.withValues(alpha: 0.28),
+                    width: 1,
+                  ),
+                ),
+                child: Text(
+                  active.$3,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: PhasisColors.lightInk,
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),

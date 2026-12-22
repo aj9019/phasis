@@ -106,11 +106,29 @@ class CyclePrediction {
   });
 
   bool isEstimatedDate(DateTime date) {
-    if (!hasEstimate || estimatedStart == null || estimatedEnd == null) {
+    if (!hasEstimate || estimatedStart == null) {
       return false;
     }
     final d = DateTime(date.year, date.month, date.day);
-    return !d.isBefore(estimatedStart!) && !d.isAfter(estimatedEnd!);
+    final start0 = DateTime(
+      estimatedStart!.year,
+      estimatedStart!.month,
+      estimatedStart!.day,
+    );
+    if (d.isBefore(start0)) return false;
+
+    final len = (medianLength ?? 28).clamp(20, 45);
+    final periodDays = (lastPeriod != null && lastPeriod!.end != null)
+        ? (lastPeriod!.end!.difference(lastPeriod!.start).inDays + 1)
+            .clamp(3, 8)
+        : 5;
+
+    final daysSinceFirst = d.difference(start0).inDays;
+    final cycleIndex = daysSinceFirst ~/ len;
+    // Project up to 14 future cycles (~12+ months ahead)
+    if (cycleIndex >= 14) return false;
+    final dayInCycle = daysSinceFirst % len;
+    return dayInCycle < periodDays;
   }
 }
 

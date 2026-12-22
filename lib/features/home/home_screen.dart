@@ -786,9 +786,15 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Daily Check-in',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          Row(
+            children: [
+              const Text(
+                'Daily Check-in',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(width: 6),
+              const PhasisDoodle(size: 18, color: PhasisColors.blushDeep),
+            ],
           ),
           const SizedBox(height: 4),
           const Text(
@@ -832,9 +838,15 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Today's Summary",
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          Row(
+            children: [
+              const Text(
+                "Today's Summary",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(width: 6),
+              const PhasisDoodle(size: 18, color: PhasisColors.orange),
+            ],
           ),
           const SizedBox(height: 10),
           if (log.isEmpty)

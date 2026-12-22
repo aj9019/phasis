@@ -295,6 +295,63 @@ class GlassCard extends StatelessWidget {
   }
 }
 
+/// Cute minimalist pastel doodle cluster (sparkle stars & tiny hearts).
+class PhasisDoodle extends StatelessWidget {
+  final double size;
+  final Color? color;
+  const PhasisDoodle({super.key, this.size = 24, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _DoodlePainter(
+            color: color ?? PhasisColors.blushDeep.withValues(alpha: 0.65),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DoodlePainter extends CustomPainter {
+  final Color color;
+  _DoodlePainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    void drawStar(Offset c, double r) {
+      final path = Path()
+        ..moveTo(c.dx, c.dy - r)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx + r, c.dy)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy + r)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx - r, c.dy)
+        ..quadraticBezierTo(c.dx, c.dy, c.dx, c.dy - r)
+        ..close();
+      canvas.drawPath(path, p);
+    }
+
+    // Main 4-point sparkle
+    drawStar(Offset(w * 0.42, h * 0.46), w * 0.34);
+    // Tiny accent sparkle
+    drawStar(Offset(w * 0.80, h * 0.24), w * 0.16);
+    // Cute dot
+    canvas.drawCircle(Offset(w * 0.78, h * 0.74), w * 0.08, p);
+  }
+
+  @override
+  bool shouldRepaint(covariant _DoodlePainter old) => old.color != color;
+}
+
 /// Warm orangish-pink ambient background shared across all screens.
 class PhasisAmbientBackground extends StatelessWidget {
   const PhasisAmbientBackground({super.key});

@@ -402,6 +402,19 @@ class _TrackScreenState extends State<TrackScreen> {
                 );
               }).toList(),
             ),
+            const SizedBox(height: 16),
+            _BodyPainSelector(
+              selected: _symptoms,
+              onToggle: (code) {
+                setState(() {
+                  if (_symptoms.contains(code)) {
+                    _symptoms.remove(code);
+                  } else {
+                    _symptoms.add(code);
+                  }
+                });
+              },
+            ),
             const SizedBox(height: 14),
             TextField(
               controller: _noteCtrl,
@@ -519,4 +532,267 @@ class _DatePickerTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Interactive minimal body silhouette for selecting painful areas.
+class _BodyPainSelector extends StatelessWidget {
+  final Set<String> selected;
+  final ValueChanged<String> onToggle;
+
+  const _BodyPainSelector({
+    required this.selected,
+    required this.onToggle,
+  });
+
+  static const _zones = <({String id, String label, double x, double y})>[
+    (id: 'pain_head', label: 'Head', x: 0.50, y: 0.11),
+    (id: 'pain_chest', label: 'Chest', x: 0.50, y: 0.28),
+    (id: 'pain_upper_belly', label: 'Upper Belly', x: 0.50, y: 0.39),
+    (id: 'pain_lower_belly', label: 'Lower Belly', x: 0.50, y: 0.49),
+    (id: 'pain_pelvis', label: 'Pelvis', x: 0.50, y: 0.57),
+    (id: 'pain_lower_back', label: 'Lower Back', x: 0.24, y: 0.48),
+    (id: 'pain_left_thigh', label: 'Left Thigh', x: 0.40, y: 0.70),
+    (id: 'pain_right_thigh', label: 'Right Thigh', x: 0.60, y: 0.70),
+    (id: 'pain_legs', label: 'Legs', x: 0.50, y: 0.88),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final activeLabels = _zones
+        .where((z) => selected.contains(z.id))
+        .map((z) => z.label)
+        .toList();
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        color: Colors.white.withValues(alpha: 0.46),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.8),
+          width: 1.1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(
+            children: [
+              Icon(
+                Icons.accessibility_new_rounded,
+                size: 18,
+                color: PhasisColors.berry,
+              ),
+              SizedBox(width: 6),
+              Text(
+                'Areas Paining',
+                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          const Text(
+            'Tap dots on the body diagram where you feel discomfort.',
+            style: TextStyle(fontSize: 12, color: PhasisColors.lightMuted),
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: SizedBox(
+              width: 190,
+              height: 260,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final w = constraints.maxWidth;
+                  final h = constraints.maxHeight;
+                  return Stack(
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _BodySilhouettePainter(),
+                        ),
+                      ),
+                      for (final zone in _zones)
+                        Positioned(
+                          left: (zone.x * w) - 14,
+                          top: (zone.y * h) - 14,
+                          child: GestureDetector(
+                            onTap: () => onToggle(zone.id),
+                            child: Tooltip(
+                              message: zone.label,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                width: 28,
+                                height: 28,
+                                alignment: Alignment.center,
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  width: selected.contains(zone.id) ? 18 : 13,
+                                  height: selected.contains(zone.id) ? 18 : 13,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: selected.contains(zone.id)
+                                        ? PhasisColors.berry
+                                        : Colors.white.withValues(alpha: 0.9),
+                                    border: Border.all(
+                                      color: selected.contains(zone.id)
+                                          ? Colors.white
+                                          : PhasisColors.berry
+                                              .withValues(alpha: 0.55),
+                                      width: 2,
+                                    ),
+                                    boxShadow: selected.contains(zone.id)
+                                        ? [
+                                            BoxShadow(
+                                              color: PhasisColors.blushDeep
+                                                  .withValues(alpha: 0.55),
+                                              blurRadius: 12,
+                                              spreadRadius: 2,
+                                            ),
+                                          ]
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            alignment: WrapAlignment.center,
+            children: _zones.map((z) {
+              final isOn = selected.contains(z.id);
+              return GestureDetector(
+                onTap: () => onToggle(z.id),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(99),
+                    color: isOn
+                        ? PhasisColors.berry
+                        : Colors.white.withValues(alpha: 0.72),
+                  ),
+                  child: Text(
+                    z.label,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: isOn ? Colors.white : PhasisColors.lightInk,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          if (activeLabels.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Selected: ${activeLabels.join(', ')}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: PhasisColors.berry,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _BodySilhouettePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final fillPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          PhasisColors.blush.withValues(alpha: 0.34),
+          PhasisColors.peach.withValues(alpha: 0.28),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+
+    final strokePaint = Paint()
+      ..color = PhasisColors.berry.withValues(alpha: 0.30)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+
+    // Head
+    final headCenter = Offset(w * 0.50, h * 0.11);
+    canvas.drawCircle(headCenter, w * 0.11, fillPaint);
+    canvas.drawCircle(headCenter, w * 0.11, strokePaint);
+
+    // Neck
+    final neckRect = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: Offset(w * 0.50, h * 0.195),
+        width: w * 0.10,
+        height: h * 0.055,
+      ),
+      const Radius.circular(6),
+    );
+    canvas.drawRRect(neckRect, fillPaint);
+
+    // Torso (soft hourglass shape)
+    final torso = Path()
+      ..moveTo(w * 0.30, h * 0.24)
+      ..quadraticBezierTo(w * 0.50, h * 0.20, w * 0.70, h * 0.24)
+      ..quadraticBezierTo(w * 0.73, h * 0.34, w * 0.65, h * 0.42)
+      ..quadraticBezierTo(w * 0.72, h * 0.52, w * 0.68, h * 0.60)
+      ..lineTo(w * 0.32, h * 0.60)
+      ..quadraticBezierTo(w * 0.28, h * 0.52, w * 0.35, h * 0.42)
+      ..quadraticBezierTo(w * 0.27, h * 0.34, w * 0.30, h * 0.24)
+      ..close();
+    canvas.drawPath(torso, fillPaint);
+    canvas.drawPath(torso, strokePaint);
+
+    // Arms
+    final leftArm = RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.17, h * 0.25, w * 0.10, h * 0.30),
+      const Radius.circular(14),
+    );
+    final rightArm = RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.73, h * 0.25, w * 0.10, h * 0.30),
+      const Radius.circular(14),
+    );
+    canvas.drawRRect(leftArm, fillPaint);
+    canvas.drawRRect(leftArm, strokePaint);
+    canvas.drawRRect(rightArm, fillPaint);
+    canvas.drawRRect(rightArm, strokePaint);
+
+    // Legs
+    final leftLeg = RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.33, h * 0.61, w * 0.145, h * 0.34),
+      const Radius.circular(16),
+    );
+    final rightLeg = RRect.fromRectAndRadius(
+      Rect.fromLTWH(w * 0.525, h * 0.61, w * 0.145, h * 0.34),
+      const Radius.circular(16),
+    );
+    canvas.drawRRect(leftLeg, fillPaint);
+    canvas.drawRRect(leftLeg, strokePaint);
+    canvas.drawRRect(rightLeg, fillPaint);
+    canvas.drawRRect(rightLeg, strokePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

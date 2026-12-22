@@ -634,56 +634,39 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
                   style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.all(2),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(99),
-                  color: Colors.white.withValues(alpha: 0.72),
+                  color: PhasisColors.berry.withValues(alpha: 0.10),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final item in const [(false, 'Front'), (true, 'Back')])
-                      GestureDetector(
-                        onTap: () => setState(() => _isBackView = item.$1),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(99),
-                            color: _isBackView == item.$1
-                                ? PhasisColors.berry
-                                : Colors.transparent,
-                          ),
-                          child: Text(
-                            item.$2,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: _isBackView == item.$1
-                                  ? Colors.white
-                                  : PhasisColors.lightMuted,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+                child: Text(
+                  _isBackView ? 'Back view' : 'Front view',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: PhasisColors.berry,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 4),
           const Text(
-            'Tap dots or labels to mark discomfort areas.',
+            'Rotate the 3D model to switch Front/Back options automatically.',
             style: TextStyle(fontSize: 12, color: PhasisColors.lightMuted),
           ),
           const SizedBox(height: 12),
           Body3DView(
             selected: widget.selected,
             onToggle: widget.onToggle,
+            onFacingChanged: (isBack) {
+              if (_isBackView != isBack && mounted) {
+                setState(() => _isBackView = isBack);
+              }
+            },
             fallback: Center(
               child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 260),

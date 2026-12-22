@@ -156,8 +156,11 @@ const zones = [
 
 const selected = new Set();
 const dotMeshes = [];
-const dotGeo = new THREE.SphereGeometry(0.085, 20, 20);
-const haloGeo = new THREE.SphereGeometry(0.14, 20, 20);
+const hitMeshes = [];
+const dotGeo = new THREE.SphereGeometry(0.068, 24, 24);
+const hitGeo = new THREE.SphereGeometry(0.18, 12, 12);
+const haloGeo = new THREE.SphereGeometry(0.125, 24, 24);
+const hitMat = new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false});
 
 zones.forEach(z => {
   const mat = new THREE.MeshBasicMaterial({color: 0xffffff});
@@ -166,24 +169,31 @@ zones.forEach(z => {
   m.userData = {id: z.id};
 
   const haloMat = new THREE.MeshBasicMaterial({
-    color: 0xC24D6E, transparent: true, opacity: 0.25, depthWrite: false
+    color: 0xC24D6E, transparent: true, opacity: 0.24, depthWrite: false
   });
   const halo = new THREE.Mesh(haloGeo, haloMat);
   m.add(halo);
   m.userData.halo = halo;
   m.userData.haloMat = haloMat;
 
+  // Larger invisible tap target for effortless mobile & mouse tapping
+  const hit = new THREE.Mesh(hitGeo, hitMat);
+  hit.position.set(z.x, z.y, z.z);
+  hit.userData = {id: z.id};
+
   scene.add(m);
+  scene.add(hit);
   dotMeshes.push(m);
+  hitMeshes.push(hit);
 });
 
 function syncDots() {
   dotMeshes.forEach(m => {
     const on = selected.has(m.userData.id);
     m.material.color.setHex(on ? 0xC24D6E : 0xffffff);
-    m.scale.setScalar(on ? 1.35 : 0.9);
+    m.scale.setScalar(on ? 1.38 : 0.92);
     m.userData.haloMat.color.setHex(on ? 0xE96B96 : 0xC24D6E);
-    m.userData.haloMat.opacity = on ? 0.42 : 0.22;
+    m.userData.haloMat.opacity = on ? 0.48 : 0.22;
   });
 }
 syncDots();
@@ -192,13 +202,22 @@ syncDots();
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let downPos = null;
+let lastSide = 'front';
 
-// Drag to rotate + tap to toggle dot
+// Drag to rotate + auto-report Front/Back facing side
 let yaw = 0, tilt = 0, dist = 16, last = null, spin = 0;
+function notifySide() {
+  const side = Math.cos(yaw) >= 0 ? 'front' : 'back';
+  if (side !== lastSide) {
+    lastSide = side;
+    window.parent.postMessage({type: 'phasis_facing', side}, '*');
+  }
+}
 function draw() {
   camera.position.set(Math.sin(yaw)*Math.cos(tilt)*dist, 3.6 + Math.sin(tilt)*dist, Math.cos(yaw)*Math.cos(tilt)*dist);
   camera.lookAt(0, 3.6, 0);
   renderer.render(scene, camera);
+  notifySide();
 }
 function resize() {
   const w = c.clientWidth, h = c.clientHeight;
@@ -233,7 +252,7 @@ c.onpointerup = e => {
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(dotMeshes, false);
+      const hits = raycaster.intersectObjects(hitMeshes, false);
       if (hits.length > 0) {
         const id = hits[0].object.userData.id;
         if (selected.has(id)) selected.delete(id);

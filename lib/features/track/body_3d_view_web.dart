@@ -7,12 +7,14 @@ import 'package:web/web.dart' as web;
 class Body3DView extends StatefulWidget {
   final Set<String> selected;
   final ValueChanged<String> onToggle;
+  final ValueChanged<bool>? onFacingChanged;
   final Widget fallback;
 
   const Body3DView({
     super.key,
     required this.selected,
     required this.onToggle,
+    this.onFacingChanged,
     required this.fallback,
   });
 
@@ -52,6 +54,10 @@ class _Body3DViewState extends State<Body3DView> {
             dartMap['type'] == 'phasis_toggle_pain' &&
             dartMap['id'] is String) {
           widget.onToggle(dartMap['id'] as String);
+        } else if (dartMap is Map &&
+            dartMap['type'] == 'phasis_facing' &&
+            dartMap['side'] is String) {
+          widget.onFacingChanged?.call(dartMap['side'] == 'back');
         }
       }
     }).toJS;

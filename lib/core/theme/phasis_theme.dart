@@ -79,11 +79,20 @@ class PhasisTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
+          elevation: 2,
+          shadowColor: PhasisColors.berry.withValues(alpha: 0.28),
+          surfaceTintColor: PhasisColors.peach,
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: Colors.white.withValues(alpha: 0.42),
+              width: 1.0,
+            ),
+          ),
+          overlayColor: Colors.white.withValues(alpha: 0.18),
           textStyle: const TextStyle(
             fontFamily: displayFont,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             fontSize: 15,
             letterSpacing: 0.1,
           ),
@@ -92,12 +101,32 @@ class PhasisTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 46),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: const StadiumBorder(),
-          side: BorderSide(color: PhasisColors.berry.withValues(alpha: 0.25)),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+          backgroundColor: Colors.white.withValues(alpha: 0.56),
+          foregroundColor: PhasisColors.berry,
+          elevation: 0,
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: PhasisColors.berry.withValues(alpha: 0.22),
+              width: 1.1,
+            ),
+          ),
+          overlayColor: PhasisColors.blush.withValues(alpha: 0.22),
           textStyle: const TextStyle(
             fontFamily: bodyFont,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: PhasisColors.berry,
+          shape: const StadiumBorder(),
+          overlayColor: PhasisColors.blush.withValues(alpha: 0.18),
+          textStyle: const TextStyle(
+            fontFamily: bodyFont,
+            fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
         ),

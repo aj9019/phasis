@@ -387,16 +387,26 @@ class _AnimatedWelcomeSequenceState extends State<_AnimatedWelcomeSequence>
                 child: Opacity(
                   opacity: _logoFade.value,
                   child: Container(
-                    width: 96,
-                    height: 96,
+                    width: 108,
+                    height: 108,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.92),
+                      color: Colors.white.withValues(alpha: 0.94),
+                      border: Border.all(
+                        color: PhasisColors.blush.withValues(alpha: 0.65),
+                        width: 2.2,
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: PhasisColors.orange.withValues(alpha: 0.28),
+                          color: PhasisColors.orange.withValues(alpha: 0.34),
+                          blurRadius: 34,
+                          spreadRadius: 4,
+                          offset: const Offset(0, 12),
+                        ),
+                        BoxShadow(
+                          color: PhasisColors.blushDeep.withValues(alpha: 0.24),
                           blurRadius: 24,
-                          offset: const Offset(0, 10),
+                          spreadRadius: 2,
                         ),
                       ],
                     ),

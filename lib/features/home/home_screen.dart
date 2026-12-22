@@ -995,6 +995,7 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
   String _selected = 'estrogen';
   double? _scrubFrac;
   bool _showTip = false;
+  String? _customTip;
   Timer? _tipHideTimer;
   late final AnimationController _pulseCtrl;
 
@@ -1018,6 +1019,19 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
     _tipHideTimer?.cancel();
     setState(() {
       _selected = key;
+      _customTip = null;
+      _showTip = true;
+    });
+    _tipHideTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted) setState(() => _showTip = false);
+    });
+  }
+
+  void _showEstimateInfo() {
+    _tipHideTimer?.cancel();
+    setState(() {
+      _customTip =
+          'These curves are science-backed estimates — not a lab test.';
       _showTip = true;
     });
     _tipHideTimer = Timer(const Duration(seconds: 4), () {
@@ -1096,18 +1110,33 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
                   ),
                 ),
               ),
-              if (_scrubFrac != null)
-                GestureDetector(
-                  onTap: () => setState(() => _scrubFrac = null),
-                  child: const Text(
-                    'Today',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: PhasisColors.berry,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_scrubFrac != null) ...[
+                    GestureDetector(
+                      onTap: () => setState(() => _scrubFrac = null),
+                      child: const Text(
+                        'Today',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: PhasisColors.berry,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  GestureDetector(
+                    onTap: _showEstimateInfo,
+                    child: Icon(
+                      Icons.info_outline_rounded,
+                      size: 18,
+                      color: PhasisColors.berry.withValues(alpha: 0.78),
                     ),
                   ),
-                ),
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -1222,7 +1251,7 @@ class _HormoneGraphCardState extends State<_HormoneGraphCard>
                   ),
                 ),
                 child: Text(
-                  active.$3,
+                  _customTip ?? active.$3,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 11.5,

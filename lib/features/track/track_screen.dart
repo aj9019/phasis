@@ -708,6 +708,8 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
                                     ? 'assets/images/body_back.png'
                                     : 'assets/images/body_front.png',
                                 fit: BoxFit.contain,
+                                color: PhasisColors.berry.withValues(alpha: 0.72),
+                                colorBlendMode: BlendMode.srcIn,
                               ),
                             ),
                             for (final zone in zones)

@@ -89,13 +89,34 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     );
                   }),
                 ),
-                Text(
-                  '${_monthNames[_visibleMonth.month - 1]} ${_visibleMonth.year}',
-                  style: const TextStyle(
-                    fontFamily: PhasisTheme.displayFont,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w700,
-                    color: PhasisColors.lightInk,
+                InkWell(
+                  onTap: _showMonthYearPicker,
+                  borderRadius: BorderRadius.circular(99),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${_monthNames[_visibleMonth.month - 1]} ${_visibleMonth.year}',
+                          style: const TextStyle(
+                            fontFamily: PhasisTheme.displayFont,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            color: PhasisColors.lightInk,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 20,
+                          color: PhasisColors.berry,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 _CircleArrowButton(
@@ -290,6 +311,113 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ],
         ),
     );
+  }
+
+  Future<void> _showMonthYearPicker() async {
+    int tempYear = _visibleMonth.year;
+    final picked = await showDialog<DateTime>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 360),
+            child: GlassCard(
+              padding: const EdgeInsets.all(20),
+              borderRadius: 28,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _CircleArrowButton(
+                        icon: Icons.chevron_left_rounded,
+                        onTap: () => setLocal(() => tempYear--),
+                      ),
+                      Text(
+                        '$tempYear',
+                        style: const TextStyle(
+                          fontFamily: PhasisTheme.displayFont,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: PhasisColors.berry,
+                        ),
+                      ),
+                      _CircleArrowButton(
+                        icon: Icons.chevron_right_rounded,
+                        onTap: () => setLocal(() => tempYear++),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      childAspectRatio: 2.1,
+                    ),
+                    itemCount: 12,
+                    itemBuilder: (_, idx) {
+                      final isSelected = tempYear == _visibleMonth.year &&
+                          (idx + 1) == _visibleMonth.month;
+                      final shortName = _monthNames[idx].substring(0, 3);
+                      return InkWell(
+                        onTap: () =>
+                            Navigator.of(ctx).pop(DateTime(tempYear, idx + 1)),
+                        borderRadius: BorderRadius.circular(99),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(99),
+                            gradient: isSelected
+                                ? const LinearGradient(
+                                    colors: [
+                                      PhasisColors.blushDeep,
+                                      PhasisColors.berry,
+                                    ],
+                                  )
+                                : null,
+                            color: isSelected
+                                ? null
+                                : Colors.white.withValues(alpha: 0.62),
+                            border: Border.all(
+                              color: isSelected
+                                  ? Colors.white.withValues(alpha: 0.65)
+                                  : Colors.white.withValues(alpha: 0.85),
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            shortName,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: isSelected
+                                  ? Colors.white
+                                  : PhasisColors.lightInk,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (picked != null && mounted) {
+      setState(() => _visibleMonth = picked);
+    }
   }
 
   Widget _buildInspector(PhasisStore store, CyclePrediction pred) {

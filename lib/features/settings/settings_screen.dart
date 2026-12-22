@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../core/notifications/notification_service.dart';
 import '../../core/theme/phasis_theme.dart';
 import '../../data/services/phasis_store.dart';
 import '../onboarding/onboarding_flow.dart';
@@ -157,6 +159,62 @@ class SettingsScreen extends StatelessWidget {
                           initialTime: store.reminderTime,
                         );
                         if (picked != null) store.setReminderTime(picked);
+                      },
+                    ),
+                    softDivider,
+                    ListTile(
+                      leading: const Icon(
+                        Icons.notifications_active_outlined,
+                        color: PhasisColors.berry,
+                      ),
+                      title: const Text(
+                        'Send test notification',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: const Text(
+                        'Preview how Phasis alerts appear on your phone',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      trailing: const Icon(
+                        Icons.send_rounded,
+                        size: 18,
+                        color: PhasisColors.berry,
+                      ),
+                      onTap: () async {
+                        if (kIsWeb) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              behavior: SnackBarBehavior.floating,
+                              content: Text(
+                                'Preview: “A gentle reminder from Phasis.” (Real OS alerts fire on Android/iOS.)',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        final granted = await NotificationService.instance
+                            .requestPermission();
+                        if (granted) {
+                          await NotificationService.instance
+                              .showDiscreetReminder(
+                            id: 99,
+                            title: 'Phasis',
+                            body:
+                                'A gentle reminder from Phasis — notifications are working!',
+                          );
+                        }
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              behavior: SnackBarBehavior.floating,
+                              content: Text(
+                                granted
+                                    ? 'Test notification sent!'
+                                    : 'Notification permission was denied.',
+                              ),
+                            ),
+                          );
+                        }
                       },
                     ),
                   ],

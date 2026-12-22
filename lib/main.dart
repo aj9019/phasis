@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'core/notifications/notification_service.dart';
 import 'core/theme/phasis_theme.dart';
 import 'data/services/phasis_store.dart';
 import 'features/onboarding/onboarding_flow.dart';
@@ -8,6 +9,7 @@ import 'features/shell/app_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.instance.init();
   final store = PhasisStore();
   await store.init();
   runApp(PhasisApp(store: store));

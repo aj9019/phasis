@@ -611,19 +611,14 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
         .map((z) => z.label)
         .toList();
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        color: Colors.white.withValues(alpha: 0.46),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.82),
-          width: 1.1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Divider(height: 1, color: PhasisColors.berry.withValues(alpha: 0.12)),
+        const SizedBox(height: 14),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           Row(
             children: [
               const Icon(
@@ -880,8 +875,9 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
               ),
             ),
           ],
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

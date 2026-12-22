@@ -828,21 +828,51 @@ class _BodyPainSelectorState extends State<_BodyPainSelector>
           ),
           if (activeLabels.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    'Selected (${activeLabels.length}): ${activeLabels.join(', ')}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: PhasisColors.berry,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: PhasisColors.berry.withValues(alpha: 0.08),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.spa_outlined,
+                    size: 15,
+                    color: PhasisColors.berry,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${activeLabels.length} selected: ${activeLabels.join(', ')}',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: PhasisColors.lightInk,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  GestureDetector(
+                    onTap: () {
+                      final toClear = allZones
+                          .where((z) => widget.selected.contains(z.id))
+                          .map((z) => z.id)
+                          .toList();
+                      for (final id in toClear) {
+                        widget.onToggle(id);
+                      }
+                    },
+                    child: const Text(
+                      'Clear',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: PhasisColors.berry,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ],

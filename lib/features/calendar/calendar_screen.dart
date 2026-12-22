@@ -80,30 +80,32 @@ class _CalendarScreenState extends State<CalendarScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                IconButton(
-                  onPressed: () => setState(() {
+                _CircleArrowButton(
+                  icon: Icons.chevron_left_rounded,
+                  onTap: () => setState(() {
                     _visibleMonth = DateTime(
                       _visibleMonth.year,
                       _visibleMonth.month - 1,
                     );
                   }),
-                  icon: const Icon(Icons.chevron_left_rounded),
                 ),
                 Text(
                   '${_monthNames[_visibleMonth.month - 1]} ${_visibleMonth.year}',
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontFamily: PhasisTheme.displayFont,
+                    fontSize: 19,
                     fontWeight: FontWeight.w700,
+                    color: PhasisColors.lightInk,
                   ),
                 ),
-                IconButton(
-                  onPressed: () => setState(() {
+                _CircleArrowButton(
+                  icon: Icons.chevron_right_rounded,
+                  onTap: () => setState(() {
                     _visibleMonth = DateTime(
                       _visibleMonth.year,
                       _visibleMonth.month + 1,
                     );
                   }),
-                  icon: const Icon(Icons.chevron_right_rounded),
                 ),
               ],
             ),
@@ -195,21 +197,59 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                 return GestureDetector(
                   onTap: () => store.setSelectedDate(d),
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
-                      color: recorded
-                          ? PhasisColors.berry
+                      gradient: recorded
+                          ? const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                PhasisColors.blushDeep,
+                                PhasisColors.berry,
+                              ],
+                            )
                           : estimated
-                              ? PhasisColors.lavender.withValues(alpha: 0.4)
-                              : Colors.transparent,
+                              ? LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    PhasisColors.lavender
+                                        .withValues(alpha: 0.62),
+                                    PhasisColors.blush.withValues(alpha: 0.34),
+                                  ],
+                                )
+                              : null,
+                      color: (!recorded && !estimated && selected)
+                          ? Colors.white.withValues(alpha: 0.72)
+                          : (!recorded && !estimated)
+                              ? Colors.transparent
+                              : null,
+                      boxShadow: recorded
+                          ? [
+                              BoxShadow(
+                                color: PhasisColors.blushDeep
+                                    .withValues(alpha: 0.32),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ]
+                          : null,
                       border: selected
                           ? Border.all(
-                              color: Theme.of(context).colorScheme.onSurface,
+                              color: recorded
+                                  ? Colors.white
+                                  : PhasisColors.berry,
                               width: 2,
                             )
                           : isToday
-                              ? Border.all(color: PhasisColors.berry, width: 1.8)
+                              ? Border.all(
+                                  color:
+                                      PhasisColors.berry.withValues(alpha: 0.65),
+                                  width: 1.5,
+                                )
                               : null,
                     ),
                     child: Stack(
@@ -218,10 +258,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         Text(
                           '$day',
                           style: TextStyle(
-                            fontWeight: (recorded || isToday)
+                            fontSize: 13.5,
+                            fontWeight: (recorded || isToday || selected)
                                 ? FontWeight.w700
                                 : FontWeight.w500,
-                            color: recorded ? Colors.white : null,
+                            color: recorded
+                                ? Colors.white
+                                : PhasisColors.lightInk,
                           ),
                         ),
                         if (hasLog)
@@ -234,7 +277,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 shape: BoxShape.circle,
                                 color: recorded
                                     ? Colors.white
-                                    : PhasisColors.peach,
+                                    : PhasisColors.orange,
                               ),
                             ),
                           ),
@@ -296,6 +339,40 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ),
           ],
         ),
+    );
+  }
+}
+
+class _CircleArrowButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  const _CircleArrowButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(99),
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: 0.68),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.9),
+            width: 1.1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: PhasisColors.berry.withValues(alpha: 0.08),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Icon(icon, color: PhasisColors.berry, size: 22),
+      ),
     );
   }
 }

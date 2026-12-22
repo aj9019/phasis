@@ -68,9 +68,10 @@ class NotificationService {
           'phasis_reminders',
           'Phasis Reminders',
           channelDescription: 'Gentle, discreet local reminders from Phasis.',
-          importance: Importance.defaultImportance,
-          priority: Priority.defaultPriority,
+          importance: Importance.high,
+          priority: Priority.high,
           visibility: NotificationVisibility.private,
+          playSound: true,
         ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,

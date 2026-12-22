@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phasis 3D Body Model</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .tip{
+    position:fixed;bottom:8px;left:50%;transform:translateX(-50%);
+    font:600 11px/1 system-ui,-apple-system,sans-serif;
+    color:#A94D78;background:rgba(255,255,255,.78);
+    padding:5px 10px;border-radius:99px;pointer-events:none;
+    backdrop-filter:blur(8px);white-space:nowrap;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="tip">Drag to rotate · Tap dots to select</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const MAX_TILT = 0.35;
+const renderer = new THREE.WebGLRenderer({canvas: c, antialias: true, alpha: true});
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+scene.add(camera);
+
+// Phasis warm blush & berry theme shader
+const skin = new THREE.ShaderMaterial({
+  vertexShader: `varying vec3 n; varying vec3 v; varying float h;
+    void main(){ vec4 p = modelViewMatrix * vec4(position,1.0);
+      n = normalize(normalMatrix * normal); v = -p.xyz; h = position.y / 7.2;
+      gl_Position = projectionMatrix * p; }`,
+  fragmentShader: `varying vec3 n; varying vec3 v; varying float h;
+    void main(){ vec3 N = normalize(n), V = normalize(v), L = normalize(vec3(.45,.6,.7));
+      float d = dot(N,L)*.5 + .5;
+      vec3 col = mix(vec3(.88,.72,.78), vec3(1.0,.97,.95), smoothstep(.15,.95,d));
+      col *= .94 + .06*h;
+      float rim = pow(1.0 - max(dot(N,V),0.0), 2.4);
+      col = mix(col, vec3(.66,.30,.47), rim*.58);
+      col += .14 * pow(max(dot(N, normalize(L+V)),0.0), 28.0);
+      gl_FragColor = vec4(col,1.0); }`
+});
+
+function add(geo) {
+  geo.computeVertexNormals();
+  scene.add(new THREE.Mesh(geo, skin));
+}
+
+function loft(rows, side = 1, shape) {
+  const pts = k => new THREE.CatmullRomCurve3(rows.map(r => new THREE.Vector3(r[0], r[k], 0)));
+  const curves = [1, 2, 3].map(pts);
+  const R = 70, S = 56, pos = [], idx = [];
+  for (let i = 0; i <= R; i++) {
+    const [a, w, d] = curves.map(cv => cv.getPoint(i / R));
+    const cap = Math.min(1, Math.sin(Math.min(i, R - i) / 4 * Math.PI/2) + .02);
+    const round = i < 4 || i > R - 4 ? cap : 1;
+    for (let j = 0; j <= S; j++) {
+      const t = j / S * Math.PI * 2;
+      const x = side * a.y + Math.cos(t) * w.y * round, y = a.x;
+      let z = Math.sin(t) * d.y * round;
+      if (shape) z += shape(x, y, Math.sin(t));
+      pos.push(x, y, z);
+    }
+  }
+  for (let i = 0; i < R; i++)
+    for (let j = 0; j < S; j++) {
+      const a = i*(S+1) + j, b = a + S + 1;
+      idx.push(a, a+1, b, b, a+1, b+1);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  add(g);
+}
+
+function ball(x, y, z, rx, ry, rz, tilt = 0) {
+  const g = new THREE.SphereGeometry(1, 40, 30);
+  g.scale(rx, ry, rz); g.rotateZ(tilt); g.translate(x, y, z);
+  add(g);
+}
+
+// Head and neck
+ball(0, 6.62, 0, .38, .55, .40);
+loft([[6.3,0,.17,.17],[6.05,0,.17,.17],[5.8,0,.23,.19]]);
+
+// Torso, with soft chest and hip contours
+const bump = (x, y, cx, cy, sx, sy) => Math.exp(-(((x-cx)/sx)**2 + ((y-cy)/sy)**2));
+loft([[6.02,0,.18,.16],[5.87,0,.52,.22],[5.68,0,.70,.27],[5.35,0,.59,.30],[5.0,0,.50,.29],
+      [4.7,0,.43,.26],[4.4,0,.38,.24],[4.05,0,.49,.28],[3.75,0,.63,.32],[3.45,0,.64,.31],[3.2,0,.40,.22]],
+  1, (x, y, s) => {
+    const both = (cy, sx, sy, cx) => bump(x,y,cx,cy,sx,sy) + bump(x,y,-cx,cy,sx,sy);
+    if (s > 0) return .17 * s * both(5.12, .2, .22, .27);
+    return .14 * s * both(3.55, .24, .27, .27) - .03 * s * bump(x, y, 0, 4.8, .06, .8);
+  });
+
+for (const side of [1, -1]) {
+  loft([[3.75,.30,.30,.28],[3.35,.33,.31,.30],[2.9,.29,.26,.25],[2.35,.25,.19,.19],[1.95,.22,.16,.17],
+        [1.55,.23,.19,.19],[.95,.20,.12,.13],[.35,.19,.09,.10],[.2,.19,.09,.10]], side);
+  ball(side*.24, .15, .15, .15, .12, .34);
+  loft([[5.82,.52,.12,.13],[5.6,.67,.17,.17],[5.1,.78,.135,.14],[4.5,.91,.11,.11],
+        [4.15,.99,.12,.11],[3.65,1.10,.07,.065],[3.55,1.12,.07,.055]], side);
+  ball(side*1.17, 3.34, 0, .13, .27, .065, side*.25);
+  ball(side*1.02, 3.38, .03, .045, .16, .045, -side*.35);
+  [-.09,-.03,.03,.09].forEach((o, i) =>
+    ball(side*(1.23 + o), 3.14 - [0,.04,.03,0][i], 0, .032, .15, .038, side*.2));
+}
+
+// Soft floor shadow and ring in Phasis blush
+const sc = document.createElement('canvas'); sc.width = sc.height = 128;
+const g2 = sc.getContext('2d'), grad = g2.createRadialGradient(64,64,0,64,64,64);
+grad.addColorStop(0, 'rgba(169,77,120,.28)'); grad.addColorStop(1, 'rgba(169,77,120,0)');
+g2.fillStyle = grad; g2.fillRect(0,0,128,128);
+function flat(geo, mat, y) {
+  const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI/2; m.position.y = y; scene.add(m);
+}
+flat(new THREE.PlaneGeometry(2.8, 2.2), new THREE.MeshBasicMaterial(
+  {map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false}), .02);
+flat(new THREE.RingGeometry(1.34, 1.38, 96), new THREE.MeshBasicMaterial(
+  {color: 0xC24D6E, transparent: true, opacity: .35, side: THREE.DoubleSide}), 0);
+
+// Accurate 3D anatomical pain dots placed directly on the model surface
+const zones = [
+  // Front
+  {id: 'pain_head', x: 0, y: 6.72, z: 0.41},
+  {id: 'pain_left_temple', x: -0.34, y: 6.68, z: 0.22},
+  {id: 'pain_right_temple', x: 0.34, y: 6.68, z: 0.22},
+  {id: 'pain_neck_front', x: 0, y: 6.02, z: 0.19},
+  {id: 'pain_left_chest', x: -0.27, y: 5.12, z: 0.46},
+  {id: 'pain_right_chest', x: 0.27, y: 5.12, z: 0.46},
+  {id: 'pain_upper_belly', x: 0, y: 4.55, z: 0.26},
+  {id: 'pain_lower_belly', x: 0, y: 4.08, z: 0.29},
+  {id: 'pain_left_side', x: -0.44, y: 4.05, z: 0.20},
+  {id: 'pain_right_side', x: 0.44, y: 4.05, z: 0.20},
+  {id: 'pain_pelvis', x: 0, y: 3.55, z: 0.32},
+  {id: 'pain_left_thigh', x: -0.30, y: 2.75, z: 0.25},
+  {id: 'pain_right_thigh', x: 0.30, y: 2.75, z: 0.25},
+  {id: 'pain_knees', x: 0, y: 1.95, z: 0.20},
+  {id: 'pain_legs', x: 0, y: 1.20, z: 0.18},
+  // Back
+  {id: 'pain_back_head', x: 0, y: 6.68, z: -0.41},
+  {id: 'pain_neck', x: 0, y: 6.02, z: -0.19},
+  {id: 'pain_left_shoulder', x: -0.58, y: 5.65, z: -0.25},
+  {id: 'pain_right_shoulder', x: 0.58, y: 5.65, z: -0.25},
+  {id: 'pain_upper_back', x: 0, y: 5.25, z: -0.30},
+  {id: 'pain_mid_back', x: 0, y: 4.65, z: -0.26},
+  {id: 'pain_lower_back', x: 0, y: 4.05, z: -0.28},
+  {id: 'pain_left_hip', x: -0.32, y: 3.55, z: -0.42},
+  {id: 'pain_right_hip', x: 0.32, y: 3.55, z: -0.42},
+  {id: 'pain_tailbone', x: 0, y: 3.45, z: -0.34},
+  {id: 'pain_calves', x: 0, y: 1.25, z: -0.18},
+];
+
+const selected = new Set();
+const dotMeshes = [];
+const hitMeshes = [];
+const dotGeo = new THREE.SphereGeometry(0.068, 24, 24);
+const hitGeo = new THREE.SphereGeometry(0.18, 12, 12);
+const haloGeo = new THREE.SphereGeometry(0.125, 24, 24);
+const hitMat = new THREE.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false});
+
+zones.forEach(z => {
+  const mat = new THREE.MeshBasicMaterial({color: 0xffffff});
+  const m = new THREE.Mesh(dotGeo, mat);
+  m.position.set(z.x, z.y, z.z);
+  m.userData = {id: z.id};
+
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xC24D6E, transparent: true, opacity: 0.24, depthWrite: false
+  });
+  const halo = new THREE.Mesh(haloGeo, haloMat);
+  m.add(halo);
+  m.userData.halo = halo;
+  m.userData.haloMat = haloMat;
+
+  // Larger invisible tap target for effortless mobile & mouse tapping
+  const hit = new THREE.Mesh(hitGeo, hitMat);
+  hit.position.set(z.x, z.y, z.z);
+  hit.userData = {id: z.id};
+
+  scene.add(m);
+  scene.add(hit);
+  dotMeshes.push(m);
+  hitMeshes.push(hit);
+});
+
+function syncDots() {
+  dotMeshes.forEach(m => {
+    const on = selected.has(m.userData.id);
+    m.material.color.setHex(on ? 0xC24D6E : 0xffffff);
+    m.scale.setScalar(on ? 1.38 : 0.92);
+    m.userData.haloMat.color.setHex(on ? 0xE96B96 : 0xC24D6E);
+    m.userData.haloMat.opacity = on ? 0.48 : 0.22;
+  });
+}
+syncDots();
+
+// Raycaster for accurate 3D dot tapping
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downPos = null;
+let lastSide = 'front';
+
+// Drag to rotate + auto-report Front/Back facing side
+let yaw = 0, tilt = 0, dist = 16, last = null, spin = 0;
+function notifySide() {
+  const side = Math.cos(yaw) >= 0 ? 'front' : 'back';
+  if (side !== lastSide) {
+    lastSide = side;
+    window.parent.postMessage({type: 'phasis_facing', side}, '*');
+  }
+}
+function draw() {
+  camera.position.set(Math.sin(yaw)*Math.cos(tilt)*dist, 3.6 + Math.sin(tilt)*dist, Math.cos(yaw)*Math.cos(tilt)*dist);
+  camera.lookAt(0, 3.6, 0);
+  renderer.render(scene, camera);
+  notifySide();
+}
+function resize() {
+  const w = c.clientWidth, h = c.clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const half = Math.tan(camera.fov * Math.PI / 360);
+  dist = Math.max(4.3 / half, 1.6 / (half * camera.aspect));
+  draw();
+}
+function glide() {
+  if (last || Math.abs(spin) < .001) return;
+  yaw += spin; spin *= .92; draw(); requestAnimationFrame(glide);
+}
+c.onpointerdown = e => {
+  spin = 0; last = [e.clientX, e.clientY]; downPos = [e.clientX, e.clientY];
+  c.setPointerCapture(e.pointerId);
+};
+c.onpointermove = e => {
+  if (!last) return;
+  spin = -(e.clientX - last[0]) * .01;
+  yaw += spin;
+  tilt = Math.max(0, Math.min(MAX_TILT, tilt + (e.clientY - last[1]) * .005));
+  last = [e.clientX, e.clientY];
+  draw();
+};
+c.onpointerup = e => {
+  if (downPos) {
+    const moved = Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]);
+    if (moved < 6) {
+      const rect = c.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(hitMeshes, false);
+      if (hits.length > 0) {
+        const id = hits[0].object.userData.id;
+        if (selected.has(id)) selected.delete(id);
+        else selected.add(id);
+        syncDots();
+        draw();
+        window.parent.postMessage({type: 'phasis_toggle_pain', id}, '*');
+      }
+    }
+  }
+  last = null; downPos = null; glide();
+};
+c.onpointercancel = () => { last = null; downPos = null; glide(); };
+addEventListener('message', e => {
+  if (e.data && e.data.type === 'phasis_set_selected' && Array.isArray(e.data.ids)) {
+    selected.clear();
+    e.data.ids.forEach(id => selected.add(id));
+    syncDots();
+    draw();
+  }
+});
+addEventListener('resize', resize);
+resize();
+</script>
+</body>
+</html>

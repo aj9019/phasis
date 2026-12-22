@@ -144,6 +144,24 @@ class PhasisTheme {
           borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.85)),
         ),
       ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Colors.white.withValues(alpha: 0.94),
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: PhasisColors.berry.withValues(alpha: 0.16),
+            width: 1,
+          ),
+        ),
+        contentTextStyle: const TextStyle(
+          fontFamily: bodyFont,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: PhasisColors.lightInk,
+        ),
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/notifications/notification_service.dart';
 import '../models/cycle_models.dart';
 
 /// Offline-first persistent local store for Phasis.
@@ -179,12 +180,34 @@ class PhasisStore extends ChangeNotifier {
   void setPeriodReminder(bool value) {
     _periodReminder = value;
     _persist();
+    if (value) {
+      NotificationService.instance.requestPermission().then((granted) {
+        if (granted) {
+          NotificationService.instance.showDiscreetReminder(
+            id: 1,
+            title: 'Phasis',
+            body: 'A gentle reminder from Phasis — cycle reminders are active.',
+          );
+        }
+      });
+    }
     notifyListeners();
   }
 
   void setDailyReminder(bool value) {
     _dailyReminder = value;
     _persist();
+    if (value) {
+      NotificationService.instance.requestPermission().then((granted) {
+        if (granted) {
+          NotificationService.instance.showDiscreetReminder(
+            id: 2,
+            title: 'Phasis',
+            body: 'A gentle check-in reminder from Phasis.',
+          );
+        }
+      });
+    }
     notifyListeners();
   }
 
@@ -203,6 +226,17 @@ class PhasisStore extends ChangeNotifier {
   void setWaterReminder(bool value) {
     _waterReminder = value;
     _persist();
+    if (value) {
+      NotificationService.instance.requestPermission().then((granted) {
+        if (granted) {
+          NotificationService.instance.showDiscreetReminder(
+            id: 3,
+            title: 'Phasis',
+            body: 'Sip check — a cool glass goes a long way.',
+          );
+        }
+      });
+    }
     notifyListeners();
   }
 
@@ -372,6 +406,7 @@ class PhasisStore extends ChangeNotifier {
     _appLockPin = null;
     _isLocked = false;
     _consent = null;
+    await NotificationService.instance.cancelAll();
     final prefs = _prefs ?? await SharedPreferences.getInstance();
     await prefs.remove(_storageKey);
     notifyListeners();
